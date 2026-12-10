@@ -189,7 +189,7 @@ async function handleOrder(request) {
   });
   fields.push({
     name: 'Semakan resit (AI)',
-    value: `✅ ${check.summary}${check.suspicion === 'medium' ? `\n⚠️ Sedikit mencurigakan: ${check.suspicionReason || 'semak gambar'}` : ''}`,
+    value: `✅ ${check.summary}${check.suspicion !== 'low' ? `\n⚠️ ${check.suspicion === 'high' ? 'MENCURIGAKAN' : 'Sedikit mencurigakan'}: ${check.suspicionReason || 'semak gambar'}` : ''}`,
   });
   fields.push(
     { name: 'Transaction ID', value: `\`${txn}\`` },
