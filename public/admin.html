@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin · StayHottt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--black:#0a0a0a;--ink:#111;--g800:#262626;--g700:#404040;--g500:#737373;--g400:#a3a3a3;--g300:#d4d4d4;--g200:#e5e5e5;--g100:#f2f2f2;--g50:#f8f8f8;--white:#fff;--red:#dc2626;--ease:cubic-bezier(.2,.8,.2,1);--mono:'Geist Mono',ui-monospace,monospace;--sans:'Geist',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:15px/1.5 var(--sans);color:var(--ink);background:var(--g50);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.mono{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:999px;font-weight:600;font-size:14px;transition:background .2s,transform .2s var(--ease)}
+.btn:active{transform:scale(.97)}
+.btn-black{background:var(--black);color:var(--white)}
+.btn-black:hover{background:var(--g800)}
+.btn-black:disabled{opacity:.5;cursor:wait}
+.btn-line{border:1px solid var(--g300);background:var(--white)}
+.btn-line:hover{border-color:var(--ink)}
+.btn-sm{height:34px;padding:0 14px;font-size:13px}
+
+/* login */
+.login{min-height:100svh;display:grid;place-items:center;padding:16px;background:var(--black)}
+.login form{width:min(380px,100%);background:var(--white);border-radius:24px;padding:32px;display:grid;gap:16px;animation:pop .6s var(--ease)}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.98)}}
+.login h1{font-size:26px;letter-spacing:-.03em}
+.login p{color:var(--g500);font-size:14px;margin-top:-8px}
+
+/* layout */
+header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--g200)}
+header .in{max-width:1200px;margin:0 auto;padding:0 16px;height:64px;display:flex;align-items:center;gap:12px}
+.logo{font-weight:800;font-size:18px;letter-spacing:-.03em}
+.logo .mono{opacity:.5;margin-left:6px}
+header .sp{flex:1}
+main{max-width:1200px;margin:0 auto;padding:28px 16px 60px;display:grid;grid-template-columns:400px 1fr;gap:24px;align-items:start}
+.panel{background:var(--white);border:1px solid var(--g200);border-radius:20px;padding:24px}
+.panel h2{font-size:20px;letter-spacing:-.02em;margin-bottom:4px}
+.panel .sub{color:var(--g500);font-size:13.5px;margin-bottom:20px}
+form.item{display:grid;gap:14px;position:sticky;top:88px}
+label{display:block;font-weight:600;font-size:13px;margin-bottom:6px}
+input[type=text],input[type=number],input[type=password],select,textarea{width:100%;border:1px solid var(--g300);background:var(--white);border-radius:12px;padding:11px 13px;font-size:15px;transition:border-color .2s,box-shadow .2s}
+textarea{resize:vertical;min-height:90px}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ink);box-shadow:0 0 0 4px rgba(0,0,0,.06)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hide{display:none!important}
+.drop{border:1.5px dashed var(--g300);border-radius:14px;min-height:150px;display:grid;place-items:center;text-align:center;color:var(--g500);font-size:13.5px;cursor:pointer;overflow:hidden;position:relative;background:var(--g50);transition:border-color .2s}
+.drop:hover{border-color:var(--ink)}
+.drop img{width:100%;height:180px;object-fit:cover}
+.drop .rm{position:absolute;top:8px;right:8px;background:var(--black);color:var(--white);border-radius:999px;padding:4px 10px;font-size:12px}
+.toggle{display:flex;align-items:center;gap:10px;font-weight:500;font-size:14px;cursor:pointer}
+.toggle input{width:18px;height:18px;accent-color:var(--black)}
+.actions{display:flex;gap:8px}
+.actions .btn-black{flex:1}
+
+.list-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.f{height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--g300);font-size:13px;background:var(--white)}
+.f.on{background:var(--ink);color:var(--white);border-color:var(--ink)}
+.items{display:grid;gap:10px}
+.it{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;padding:10px;border:1px solid var(--g200);border-radius:14px;background:var(--white);animation:pop .4s var(--ease) both}
+.it.off{opacity:.55}
+.it .th{width:64px;height:64px;border-radius:10px;background:var(--g100);overflow:hidden;display:grid;place-items:center;color:var(--g400);font-weight:700}
+.it .th img{width:100%;height:100%;object-fit:cover}
+.it h3{font-size:15px;letter-spacing:-.01em}
+.it .meta{color:var(--g500);font-size:10.5px;margin-top:2px}
+.it .pr{font-weight:700;margin-top:4px}
+.it .btns{display:flex;gap:6px}
+.del{color:var(--red)}
+.empty{text-align:center;color:var(--g500);padding:50px 10px;border:1px dashed var(--g300);border-radius:14px}
+.toast{position:fixed;left:50%;bottom:24px;z-index:99;background:var(--black);color:var(--white);padding:12px 20px;border-radius:999px;font-size:14px;transform:translate(-50%,calc(100% + 40px));visibility:hidden;transition:transform .45s var(--ease),visibility .45s;max-width:calc(100% - 32px)}
+.toast.show{transform:translate(-50%,0);visibility:visible}
+.toast.err{background:var(--red)}
+.err-msg{color:var(--red);font-size:13.5px;min-height:1.2em}
+@media (max-width:900px){main{grid-template-columns:1fr}form.item{position:static}}
+@media (max-width:520px){.it{grid-template-columns:52px 1fr}.it .th{width:52px;height:52px}.it .btns{grid-column:1/-1}.it .btns .btn{flex:1}}
+</style>
+</head>
+<body>
+
+<section class="login" id="loginView">
+  <form id="loginForm">
+    <span class="mono" style="color:var(--g500)">StayHottt Store</span>
+    <h1>Admin</h1>
+    <p>Masukkan password admin untuk urus item.</p>
+    <input type="password" id="pw" placeholder="Password" autocomplete="current-password" required>
+    <div class="err-msg" id="loginErr"></div>
+    <button class="btn btn-black" id="loginBtn">Masuk</button>
+    <a href="/" style="text-align:center;color:var(--g500);font-size:13.5px">← Kembali ke kedai</a>
+  </form>
+</section>
+
+<div id="app" class="hide">
+  <header><div class="in">
+    <span class="logo">StayHottt<span class="mono">Admin</span></span>
+    <span class="sp"></span>
+    <a href="/" class="btn btn-line btn-sm" target="_blank">Lihat kedai</a>
+    <button class="btn btn-line btn-sm" id="logout">Keluar</button>
+  </div></header>
+
+  <main>
+    <div class="panel">
+      <form class="item" id="itemForm">
+        <div>
+          <h2 id="formTitle">Tambah item</h2>
+          <p class="sub" id="formSub">Isi, tekan simpan, terus keluar di kedai.</p>
+        </div>
+        <div><label for="name">Nama item</label><input type="text" id="name" maxlength="80" placeholder="cth: Yamaha Y15ZR PDRM" required></div>
+        <div class="row2">
+          <div><label for="price">Harga (RM)</label><input type="number" id="price" min="0" step="0.01" placeholder="5.00" required></div>
+          <div><label for="cat">Kategori</label><select id="cat"></select></div>
+        </div>
+        <div class="row2">
+          <div id="subWrap"><label for="sub">Jenis</label><select id="sub"></select></div>
+          <div id="sub2Wrap"><label for="sub2">Brand</label><select id="sub2"></select></div>
+        </div>
+        <div><label for="desc">Penerangan</label><textarea id="desc" maxlength="600" placeholder="Apa yang pembeli dapat, ciri-ciri, cara guna…"></textarea></div>
+        <div>
+          <label>Gambar</label>
+          <div class="drop" id="drop">Tekan untuk pilih gambar</div>
+          <input type="file" id="file" accept="image/*" hidden>
+        </div>
+        <label class="toggle"><input type="checkbox" id="active" checked> Papar di kedai</label>
+        <div class="actions">
+          <button class="btn btn-black" id="saveBtn">Simpan item</button>
+          <button type="button" class="btn btn-line hide" id="cancelBtn">Batal</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="panel">
+      <div class="list-head">
+        <div><h2>Semua item</h2><p class="sub" style="margin:0" id="count"></p></div>
+        <div class="filters" id="filters"></div>
+      </div>
+      <div class="items" id="items"></div>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let PW = '';
+try { PW = sessionStorage.getItem('adminpw') || ''; } catch {}
+let CATS = [], ITEMS = [], editing = null, newImage, filter = 'all';
+
+async function api(action, extra = {}) {
+  const r = await fetch('/api/admin', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-admin-password': PW },
+    body: JSON.stringify({ action, ...extra }),
+  });
+  const d = await r.json().catch(() => ({ ok: false, message: 'Ralat server.' }));
+  if (r.status === 401 && action !== 'login') { logout(); }
+  return d;
+}
+
+let tt;
+function toast(msg, err) {
+  const t = $('#toast'); t.textContent = msg; t.className = 'toast show' + (err ? ' err' : '');
+  clearTimeout(tt); tt = setTimeout(() => t.className = 'toast', 2600);
+}
+
+/* ---------- Login ---------- */
+$('#loginForm').onsubmit = async (e) => {
+  e.preventDefault();
+  PW = $('#pw').value;
+  $('#loginBtn').disabled = true;
+  const d = await api('login');
+  $('#loginBtn').disabled = false;
+  if (!d.ok) { $('#loginErr').textContent = d.message; return; }
+  try { sessionStorage.setItem('adminpw', PW); } catch {}
+  start();
+};
+function logout() {
+  PW = ''; try { sessionStorage.removeItem('adminpw'); } catch {}
+  $('#app').classList.add('hide'); $('#loginView').classList.remove('hide');
+}
+$('#logout').onclick = logout;
+
+async function start() {
+  $('#loginView').classList.add('hide'); $('#app').classList.remove('hide');
+  const cat = await fetch('/api/catalog').then(r => r.json());
+  CATS = cat.categories;
+  fillCats(); renderFilters(); await reload();
+}
+
+/* ---------- Category dropdowns ---------- */
+const opt = (list) => list.map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
+function fillCats(cat, sub, sub2) {
+  $('#cat').innerHTML = opt(CATS);
+  if (cat) $('#cat').value = cat;
+  fillSub(sub, sub2);
+}
+function fillSub(sub, sub2) {
+  const c = CATS.find(x => x.id === $('#cat').value);
+  $('#subWrap').classList.toggle('hide', !c?.subs.length);
+  $('#sub').innerHTML = opt(c?.subs || []);
+  if (sub) $('#sub').value = sub;
+  fillSub2(sub2);
+}
+function fillSub2(sub2) {
+  const c = CATS.find(x => x.id === $('#cat').value);
+  const s = c?.subs.find(x => x.id === $('#sub').value);
+  $('#sub2Wrap').classList.toggle('hide', !s?.subs.length);
+  $('#sub2').innerHTML = opt(s?.subs || []);
+  if (sub2) $('#sub2').value = sub2;
+}
+$('#cat').onchange = () => fillSub();
+$('#sub').onchange = () => fillSub2();
+
+/* ---------- Image ---------- */
+async function compress(file) {
+  const img = await createImageBitmap(file);
+  const scale = Math.min(1, 900 / Math.max(img.width, img.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', 0.82);
+}
+function showImage(src) {
+  $('#drop').innerHTML = src ? `<img src="${src}" alt=""><span class="rm" id="rmImg">Buang</span>` : 'Tekan untuk pilih gambar';
+}
+$('#drop').onclick = (e) => {
+  if (e.target.id === 'rmImg') { e.stopPropagation(); newImage = null; showImage(''); return; }
+  $('#file').click();
+};
+$('#file').onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  try { newImage = await compress(f); showImage(newImage); }
+  catch { toast('Gambar tak dapat dibaca.', true); }
+  e.target.value = '';
+};
+
+/* ---------- Save ---------- */
+function resetForm() {
+  editing = null; newImage = undefined;
+  $('#itemForm').reset(); $('#active').checked = true;
+  fillCats(); showImage('');
+  $('#formTitle').textContent = 'Tambah item';
+  $('#formSub').textContent = 'Isi, tekan simpan, terus keluar di kedai.';
+  $('#saveBtn').textContent = 'Simpan item';
+  $('#cancelBtn').classList.add('hide');
+}
+$('#cancelBtn').onclick = resetForm;
+
+$('#itemForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const item = {
+    id: editing?.id,
+    name: $('#name').value, price: $('#price').value, desc: $('#desc').value,
+    cat: $('#cat').value,
+    sub: $('#subWrap').classList.contains('hide') ? '' : $('#sub').value,
+    sub2: $('#sub2Wrap').classList.contains('hide') ? '' : $('#sub2').value,
+    active: $('#active').checked,
+  };
+  if (newImage !== undefined) item.image = newImage;
+  $('#saveBtn').disabled = true; $('#saveBtn').textContent = 'Menyimpan…';
+  const d = await api('save', { item });
+  $('#saveBtn').disabled = false;
+  if (!d.ok) { $('#saveBtn').textContent = editing ? 'Kemas kini' : 'Simpan item'; return toast(d.message, true); }
+  toast(d.message); resetForm(); reload();
+};
+
+function edit(id) {
+  const i = ITEMS.find(x => x.id === id); if (!i) return;
+  editing = i; newImage = undefined;
+  $('#name').value = i.name; $('#price').value = i.price; $('#desc').value = i.desc || '';
+  $('#active').checked = i.active !== false;
+  fillCats(i.cat, i.sub, i.sub2);
+  showImage(i.hasImage ? `/api/image?id=${encodeURIComponent(i.id)}&v=${i.imgVer}` : '');
+  $('#formTitle').textContent = 'Edit item';
+  $('#formSub').textContent = i.name;
+  $('#saveBtn').textContent = 'Kemas kini';
+  $('#cancelBtn').classList.remove('hide');
+  scrollTo({ top: 0, behavior: 'smooth' });
+}
+async function del(id) {
+  const i = ITEMS.find(x => x.id === id);
+  if (!confirm(`Padam "${i?.name}"?`)) return;
+  const d = await api('delete', { id });
+  toast(d.message, !d.ok);
+  if (editing?.id === id) resetForm();
+  reload();
+}
+
+/* ---------- List ---------- */
+function crumb(i) {
+  const c = CATS.find(x => x.id === i.cat), s = c?.subs.find(x => x.id === i.sub), s2 = s?.subs.find(x => x.id === i.sub2);
+  return [c?.name, s?.name, s2?.name].filter(Boolean).join(' / ');
+}
+function renderFilters() {
+  $('#filters').innerHTML = [{ id: 'all', name: 'Semua' }, ...CATS]
+    .map(c => `<button class="f${filter === c.id ? ' on' : ''}" data-f="${esc(c.id)}">${esc(c.name)}</button>`).join('');
+  $('#filters').querySelectorAll('.f').forEach(b => b.onclick = () => { filter = b.dataset.f; renderFilters(); renderList(); });
+}
+async function reload() {
+  const d = await api('list');
+  if (d.ok) { ITEMS = d.items; renderList(); }
+}
+function renderList() {
+  const list = ITEMS.filter(i => filter === 'all' || i.cat === filter);
+  $('#count').textContent = `${ITEMS.length} item · ${ITEMS.filter(i => i.active !== false).length} dipapar`;
+  if (!list.length) { $('#items').innerHTML = '<div class="empty">Belum ada item. Tambah guna borang di sebelah.</div>'; return; }
+  $('#items').innerHTML = list.map((i, n) => `
+    <div class="it${i.active === false ? ' off' : ''}" style="animation-delay:${n * 30}ms">
+      <div class="th">${i.hasImage ? `<img src="/api/image?id=${encodeURIComponent(i.id)}&v=${i.imgVer}" alt="" loading="lazy">` : esc(i.name[0] || '?')}</div>
+      <div><h3>${esc(i.name)}</h3><div class="meta mono">${esc(crumb(i))}${i.active === false ? ' · Tersembunyi' : ''}</div><div class="pr">RM${Number(i.price).toFixed(2)}</div></div>
+      <div class="btns"><button class="btn btn-line btn-sm" data-edit="${esc(i.id)}">Edit</button><button class="btn btn-line btn-sm del" data-del="${esc(i.id)}">Padam</button></div>
+    </div>`).join('');
+  $('#items').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => edit(b.dataset.edit));
+  $('#items').querySelectorAll('[data-del]').forEach(b => b.onclick = () => del(b.dataset.del));
+}
+
+if (PW) api('login').then(d => d.ok ? start() : logout());
+</script>
+</body>
+</html>
