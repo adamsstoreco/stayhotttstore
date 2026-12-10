@@ -1,0 +1,250 @@
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { CATEGORIES, SHOP } from '../lib/catalog.js';
+import { ocrConfigured, readReceipt, checkReceipt } from '../lib/receipt.js';
+import { getItem } from '../lib/items.js';
+import { get as getBlob } from '@vercel/blob';
+import { redis } from '../lib/redis.js';
+import { findMember, sendDM, sendMessage } from '../lib/discord.js';
+
+const GUILD_ID = process.env.DISCORD_GUILD_ID;
+const LOG_CHANNEL_ID = process.env.LOG_CHANNEL_ID;
+const MAX_PER_DAY = Number(process.env.MAX_ORDERS_PER_DAY || 5);
+const MAX_RECEIPT_BYTES = 3 * 1024 * 1024;
+
+const reply = (status, message, extra = {}) =>
+  new Response(JSON.stringify({ ok: status === 200, message, ...extra }), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+
+function isImage(buf) {
+  const jpg = buf[0] === 0xff && buf[1] === 0xd8;
+  const png = buf.subarray(0, 4).toString('hex') === '89504e47';
+  const webp = buf.subarray(0, 4).toString() === 'RIFF' && buf.subarray(8, 12).toString() === 'WEBP';
+  return jpg || png || webp;
+}
+
+function pathName(item) {
+  const c = CATEGORIES.find((x) => x.id === item.cat);
+  const s = c?.subs.find((x) => x.id === item.sub);
+  const s2 = s?.subs.find((x) => x.id === item.sub2);
+  return [c?.name, s?.name, s2?.name].filter(Boolean).join(' / ');
+}
+
+export async function POST(request) {
+  try {
+    return await handleOrder(request);
+  } catch (e) {
+    console.error(e);
+    return reply(500, 'Ralat pada server. Sila cuba lagi atau hubungi pentadbir di Discord.');
+  }
+}
+
+async function handleOrder(request) {
+  if (!GUILD_ID || !LOG_CHANNEL_ID || !process.env.DISCORD_BOT_TOKEN) {
+    console.error('Env Discord belum lengkap (DISCORD_BOT_TOKEN / DISCORD_GUILD_ID / LOG_CHANNEL_ID)');
+    return reply(500, 'Sistem checkout belum sedia. Sila hubungi pentadbir di Discord.');
+  }
+
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return reply(400, 'Data tidak sah.');
+  }
+
+  // ---------- 1. Semak input ----------
+  const item = await getItem(String(body.item || ''));
+  if (!item || item.active === false) return reply(400, 'Item tidak wujud atau tidak lagi dijual.');
+  const isRobux = item.cat === 'robux';
+
+  const discordInput = String(body.discord || '').trim();
+  // Discord: wajib untuk semua item kecuali Robux (pilihan)
+  if (discordInput.length > 40 || (!isRobux && !discordInput)) return reply(400, 'Sila masukkan username atau ID Discord anda.');
+
+  let roblox = '';
+  if (isRobux) {
+    roblox = String(body.roblox || '').trim();
+    if (!/^[A-Za-z0-9_]{3,20}$/.test(roblox)) return reply(400, 'Username Roblox tidak sah (3 hingga 20 aksara: huruf, nombor atau underscore).');
+    if (body.agree !== true) return reply(400, 'Sila tandakan pengesahan akaun 18+ / akaun ibu bapa.');
+  }
+
+  const txn = String(body.txn || '').toUpperCase().replace(/[\s-]/g, '');
+  if (!/^[A-Z0-9]{6,40}$/.test(txn)) return reply(400, 'Transaction ID tidak sah. Sila salin daripada resit TNG.');
+
+  const m = /^data:image\/(jpeg|png|webp);base64,(.+)$/.exec(String(body.receipt || ''));
+  if (!m) return reply(400, 'Sila muat naik gambar resit.');
+  const receipt = Buffer.from(m[2], 'base64');
+  if (receipt.length > MAX_RECEIPT_BYTES) return reply(400, 'Saiz gambar resit terlalu besar.');
+  if (!isImage(receipt)) return reply(400, 'Fail resit bukan gambar yang sah.');
+  const receiptExt = m[1] === 'jpeg' ? 'jpg' : m[1];
+
+  // ---------- 2. Had per IP (anti-spam) ----------
+  const ip = (request.headers.get('x-forwarded-for') || 'x').split(',')[0].trim();
+  const ipCount = await redis('INCR', `rl:ip:${ip}`);
+  if (ipCount === 1) await redis('EXPIRE', `rl:ip:${ip}`, 3600);
+  if (ipCount > 15) return reply(429, 'Terlalu banyak percubaan. Sila cuba lagi selepas satu jam.');
+
+  // ---------- 3. Cari pembeli dalam server Discord ----------
+  let user = null;
+  if (discordInput) {
+    const member = await findMember(GUILD_ID, discordInput);
+    if (!member && !isRobux) {
+      return reply(404, 'Akaun Discord tidak ditemui dalam server kami. Sila sertai server terlebih dahulu dan pastikan username anda betul.');
+    }
+    user = member?.user || null; // Robux: kalau tak jumpa, teruskan tanpa Discord
+  }
+
+  // identiti pembeli: ID Discord kalau ada, kalau tak (Robux je) guna username Roblox
+  const rbxId = isRobux ? `rbx:${roblox.toLowerCase()}` : null;
+  const identity = user ? user.id : rbxId;
+
+  if ((await redis('SISMEMBER', 'banned', identity)) || (rbxId && (await redis('SISMEMBER', 'banned', rbxId)))) {
+    return reply(403, 'Akaun ini telah disekat daripada membuat pembelian.');
+  }
+
+  const today = new Date().toISOString().slice(0, 10);
+  const dayKey = `day:${identity}:${today}`;
+  if (Number((await redis('GET', dayKey)) || 0) >= MAX_PER_DAY) {
+    return reply(429, 'Had pembelian harian telah dicapai. Sila cuba lagi esok.');
+  }
+
+  // ---------- 3b. Semak resit guna AI (jumlah, Transaction ID, masa, penerima) ----------
+  if (!ocrConfigured()) {
+    console.error('GEMINI_API_KEY (atau ANTHROPIC_API_KEY) belum ditetapkan, semakan resit tidak boleh dijalankan');
+    return reply(500, 'Sistem semakan resit belum sedia. Sila hubungi pentadbir di Discord.');
+  }
+  let check;
+  try {
+    check = checkReceipt(await readReceipt(receipt, m[1]), { price: item.price, txn, tngName: SHOP.tngName });
+  } catch (e) {
+    console.error('Semakan resit gagal:', e.message);
+    return reply(503, 'Sistem semakan resit sedang sibuk. Sila cuba lagi sebentar lagi.');
+  }
+  if (!check.ok) return reply(400, check.message);
+
+  // ---------- 4. Transaction ID & resit hanya boleh guna sekali ----------
+  const hash = createHash('sha256').update(receipt).digest('hex');
+  const txnKey = `txn:${txn}`;
+  const hashKey = `img:${hash}`;
+  if (!(await redis('SET', txnKey, identity, 'NX'))) {
+    return reply(409, 'Transaction ID ini telah digunakan.');
+  }
+  if (!(await redis('SET', hashKey, identity, 'NX'))) {
+    await redis('DEL', txnKey);
+    return reply(409, 'Resit ini telah digunakan.');
+  }
+
+  // ---------- 5. Auto-hantar file ke DM pembeli (item biasa, bukan Robux) ----------
+  // Fail dari panel admin disimpan dalam Vercel Blob (items/...). Item lama masih boleh guna folder products/.
+  const fromBlob = String(item.file || '').startsWith('items/');
+  const autoFile = !isRobux && item.file ? (item.fileName || path.basename(String(item.file))) : '';
+  let delivered = false;
+  if (autoFile) {
+    try {
+      let fileData;
+      if (fromBlob) {
+        const b = await getBlob(item.file, { access: 'private' });
+        if (b?.statusCode !== 200) throw new Error('Fail item tidak ditemui dalam Blob');
+        fileData = Buffer.from(await new Response(b.stream).arrayBuffer());
+      } else {
+        fileData = await readFile(path.join(process.cwd(), 'products', path.basename(String(item.file))));
+      }
+      await sendDM(
+        user.id,
+        { content: `✅ Terima kasih kerana membeli **${item.name}** di StayHottt Store. Fail anda dilampirkan di bawah.` },
+        [{ name: autoFile, data: fileData }],
+      );
+      delivered = true;
+    } catch (e) {
+      console.error('Auto-hantar file gagal:', e.message);
+      await redis('DEL', txnKey, hashKey); // bagi peluang cuba lagi
+      if (e.code === 50007) {
+        return reply(400, 'Bot tidak dapat menghantar DM kepada anda. Sila aktifkan DM (Server Settings → Privacy → Allow direct messages) dan cuba semula.');
+      }
+      return reply(500, 'Fail tidak dapat dihantar. Sila cuba lagi sebentar lagi atau hubungi pentadbir di Discord.');
+    }
+  }
+
+  // ---------- 6. Log order ke channel log (fail sudah dihantar, jadi kegagalan log tidak membatalkan order) ----------
+  const orderNo = await redis('INCR', 'orderseq');
+  const receiptName = `resit-${orderNo}.${receiptExt}`;
+  const fields = [
+    { name: 'Item', value: item.name, inline: true },
+    { name: 'Harga', value: `RM${Number(item.price).toFixed(2)}`, inline: true },
+    { name: 'Kategori', value: pathName(item) || '-', inline: true },
+    {
+      name: 'Pembeli Discord',
+      value: user ? `<@${user.id}> (${user.username})` : discordInput ? `❓ \`${discordInput}\` (tidak ditemui dalam server)` : '— tidak diisi (pilihan)',
+      inline: true,
+    },
+  ];
+  if (isRobux) fields.push({ name: '🎮 Username Roblox', value: `\`${roblox}\``, inline: true });
+  fields.push({
+    name: 'Status',
+    value: delivered ? `✅ File **${autoFile}** telah dihantar automatik ke DM` : '⏳ Hantaran manual (tekan butang selepas siap)',
+    inline: true,
+  });
+  fields.push({
+    name: 'Semakan resit (AI)',
+    value: `✅ ${check.summary}${check.suspicion === 'medium' ? `\n⚠️ Sedikit mencurigakan: ${check.suspicionReason || 'semak gambar'}` : ''}`,
+  });
+  fields.push(
+    { name: 'Transaction ID', value: `\`${txn}\`` },
+    { name: 'IP', value: `||${ip}||`, inline: true },
+  );
+
+  try {
+    await sendMessage(
+      LOG_CHANNEL_ID,
+      {
+        embeds: [{
+          title: `🛒 Order #${orderNo}${isRobux ? ' · ROBUX' : ''}`,
+          color: isRobux ? 0xf59e0b : delivered ? 0x22c55e : 0x3b82f6,
+          fields,
+          image: { url: `attachment://${receiptName}` },
+          footer: { text: delivered ? 'Fail telah dihantar secara automatik. Semak aplikasi TNG dan tekan Sekat jika resit palsu.' : 'Semak aplikasi TNG dan pastikan bayaran diterima. Selepas dihantar, tekan butang Telah dihantar.' },
+          timestamp: new Date().toISOString(),
+        }],
+        components: [{
+          type: 1,
+          components: [
+            ...(delivered ? [] : [{ type: 2, style: 3, label: 'Telah dihantar', emoji: { name: '✅' }, custom_id: `done:${orderNo}:${identity}` }]),
+            { type: 2, style: 4, label: 'Sekat pembeli ini', emoji: { name: '🚫' }, custom_id: `ban:${identity}` },
+          ],
+        }],
+      },
+      [{ name: receiptName, data: receipt, type: `image/${m[1]}` }],
+    );
+  } catch (e) {
+    console.error('Gagal hantar order ke channel log:', e);
+    if (!delivered) {
+      await redis('DEL', txnKey, hashKey); // bagi peluang cuba lagi
+      return reply(500, 'Order tidak dapat diproses. Sila cuba lagi sebentar lagi atau hubungi pentadbir di Discord.');
+    }
+  }
+
+  await redis('INCR', dayKey);
+  await redis('EXPIRE', dayKey, 172800);
+
+  // ---------- 7. DM pengesahan (hanya untuk order manual, contoh Robux) ----------
+  if (!delivered && user) {
+    try {
+      await sendDM(user.id, {
+        content: `🧾 Order **#${orderNo}** diterima: **${item.name}**.\nPentadbir akan menyemak pembayaran dan menghantar item anda tidak lama lagi. Jika terdapat kelewatan, sila hubungi pentadbir di server.`,
+      });
+    } catch (e) {
+      console.error('DM pengesahan gagal:', e.message);
+    }
+  }
+
+  return reply(
+    200,
+    delivered
+      ? `Order #${orderNo} berjaya! Fail anda telah dihantar ke DM Discord.`
+      : `Order #${orderNo} diterima! Pentadbir akan menyemak dan menghantar item anda tidak lama lagi.`,
+    { order: orderNo },
+  );
+}
