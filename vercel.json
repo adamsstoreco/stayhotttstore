@@ -1,0 +1,12 @@
+{
+  "outputDirectory": "public",
+  "functions": {
+    "api/order.js": {
+      "includeFiles": "products/**",
+      "maxDuration": 30
+    },
+    "api/upload.js": {
+      "maxDuration": 30
+    }
+  }
+}
