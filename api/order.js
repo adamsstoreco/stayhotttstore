@@ -64,15 +64,14 @@ async function handleOrder(request) {
   // Discord: wajib untuk semua item kecuali Robux (pilihan)
   if (discordInput.length > 40 || (!isRobux && !discordInput)) return reply(400, 'Sila masukkan username atau ID Discord anda.');
 
-  let roblox = '';
-  if (isRobux) {
-    roblox = String(body.roblox || '').trim();
-    if (!/^[A-Za-z0-9_]{3,20}$/.test(roblox)) return reply(400, 'Username Roblox tidak sah (3 hingga 20 aksara: huruf, nombor atau underscore).');
-    if (body.agree !== true) return reply(400, 'Sila tandakan pengesahan akaun 18+ / akaun ibu bapa.');
-  }
+  // Username Roblox wajib untuk semua item. Pengesahan 18+ hanya untuk Robux.
+  const roblox = String(body.roblox || '').trim();
+  if (!/^[A-Za-z0-9_]{3,20}$/.test(roblox)) return reply(400, 'Username Roblox tidak sah (3 hingga 20 aksara: huruf, nombor atau underscore).');
+  if (isRobux && body.agree !== true) return reply(400, 'Sila tandakan pengesahan akaun 18+ / akaun ibu bapa.');
 
-  const txn = String(body.txn || '').toUpperCase().replace(/[\s-]/g, '');
-  if (!/^[A-Z0-9]{6,40}$/.test(txn)) return reply(400, 'Transaction ID tidak sah. Sila salin daripada resit TNG.');
+  // Transaction ID pilihan: kalau diisi mesti nampak sah
+  const txnInput = String(body.txn || '').toUpperCase().replace(/[\s-]/g, '');
+  if (txnInput && !/^[A-Z0-9]{6,40}$/.test(txnInput)) return reply(400, 'Transaction ID tidak sah. Biarkan kosong jika tiada pada resit.');
 
   const m = /^data:image\/(jpeg|png|webp);base64,(.+)$/.exec(String(body.receipt || ''));
   if (!m) return reply(400, 'Sila muat naik gambar resit.');
@@ -118,12 +117,13 @@ async function handleOrder(request) {
   }
   let check;
   try {
-    check = checkReceipt(await readReceipt(receipt, m[1]), { price: item.price, txn, tngName: SHOP.tngName });
+    check = checkReceipt(await readReceipt(receipt, m[1]), { price: item.price, txn: txnInput, tngName: SHOP.tngName });
   } catch (e) {
     console.error('Semakan resit gagal:', e.message);
     return reply(503, 'Sistem semakan resit sedang sibuk. Sila cuba lagi sebentar lagi.');
   }
   if (!check.ok) return reply(400, check.message);
+  const txn = check.key; // ID resit, atau cap jari jumlah+masa kalau resit tiada ID
 
   // ---------- 4. Transaction ID & resit hanya boleh guna sekali ----------
   const hash = createHash('sha256').update(receipt).digest('hex');
@@ -181,7 +181,7 @@ async function handleOrder(request) {
       inline: true,
     },
   ];
-  if (isRobux) fields.push({ name: '🎮 Username Roblox', value: `\`${roblox}\``, inline: true });
+  fields.push({ name: '🎮 Username Roblox', value: `\`${roblox}\``, inline: true });
   fields.push({
     name: 'Status',
     value: delivered ? `✅ File **${autoFile}** telah dihantar automatik ke DM` : '⏳ Hantaran manual (tekan butang selepas siap)',
