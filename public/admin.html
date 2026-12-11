@@ -358,7 +358,7 @@ function renderList() {
   $('#items').innerHTML = list.map((i, n) => `
     <div class="it${i.active === false ? ' off' : ''}" style="animation-delay:${n * 30}ms">
       <div class="th">${i.hasImage ? `<img src="/api/image?id=${encodeURIComponent(i.id)}&v=${i.imgVer}" alt="" loading="lazy">` : esc(i.name[0] || '?')}</div>
-      <div><h3>${esc(i.name)}</h3><div class="meta mono">${esc(crumb(i))}${i.fileName ? ' · 📦 ' + esc(i.fileName) : (i.cat !== 'robux' ? ' · ⚠️ tiada fail' : '')}${i.active === false ? ' · Tersembunyi' : ''}</div><div class="pr">RM${Number(i.price).toFixed(2)}</div></div>
+      <div><h3>${esc(i.name)}</h3><div class="meta mono">${esc(crumb(i))}${i.fileName ? ' · 📦 ' + esc(i.fileName) : (i.cat !== 'robux' && i.cat !== 'discord-boost' ? ' · ⚠️ tiada fail' : '')}${i.active === false ? ' · Tersembunyi' : ''}</div><div class="pr">RM${Number(i.price).toFixed(2)}</div></div>
       <div class="btns"><button class="btn btn-line btn-sm" data-edit="${esc(i.id)}">Edit</button><button class="btn btn-line btn-sm del" data-del="${esc(i.id)}">Padam</button></div>
     </div>`).join('');
   $('#items').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => edit(b.dataset.edit));
