@@ -1,0 +1,1134 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StayHottt Store</title>
+<meta name="description" content="Roblox assets, Robux & Discord Server Boost.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --black:#0a0a0a; --ink:#111; --g900:#171717; --g800:#262626; --g700:#404040; --g600:#525252; --g500:#737373; --line:rgba(255,255,255,.08);
+  --g400:#a3a3a3; --g300:#d4d4d4; --g200:#e5e5e5; --g100:#f2f2f2; --g50:#f8f8f8; --white:#fff;
+  --radius:18px; --ease:cubic-bezier(.2,.8,.2,1);
+  --mono:'Geist Mono',ui-monospace,monospace; --sans:'Geist',system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font:16px/1.55 var(--sans);color:var(--white);background:var(--black);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+img{display:block;max-width:100%}
+.container{max-width:1200px;margin:0 auto;padding:0 24px}
+.mono{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+
+/* ---------- NAV ---------- */
+.nav{position:fixed;inset:0 0 auto;z-index:50;transition:background .3s,border-color .3s,color .3s;border-bottom:1px solid transparent;color:var(--white)}
+.nav.scrolled{background:rgba(10,10,10,.72);backdrop-filter:saturate(1.4) blur(16px);-webkit-backdrop-filter:saturate(1.4) blur(16px);border-color:var(--line)}
+.nav .container{display:flex;align-items:center;height:68px;gap:28px}
+.logo{display:flex;align-items:baseline;gap:8px;font-weight:800;font-size:19px;letter-spacing:-.03em}
+.logo .mono{font-size:10px;opacity:.55;font-weight:500}
+.nav-links{display:flex;gap:26px;margin-left:auto;font-size:14px}
+.nav-links a{opacity:.7;transition:opacity .2s}
+.nav-links a:hover{opacity:1}
+.btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;border-radius:999px;font-weight:600;font-size:14.5px;transition:transform .25s var(--ease),background .25s,color .25s,border-color .25s;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn-white{background:var(--white);color:var(--black)}
+.btn-white:hover{background:var(--g200)}
+.btn-black{background:var(--black);color:var(--white)}
+.btn-black:hover{background:var(--g800)}
+.btn-ghost{border:1px solid rgba(255,255,255,.25)}
+.btn-ghost:hover{border-color:rgba(255,255,255,.7)}
+.btn-sm{height:36px;padding:0 14px;font-size:13px}
+.nav .admin{border:1px solid currentColor;opacity:.75}
+.nav .admin:hover{opacity:1}
+.btn svg{width:16px;height:16px;transition:transform .25s var(--ease)}
+.btn:hover svg{transform:translateX(3px)}
+
+.lang{display:inline-flex;padding:3px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.04)}
+.lang button{height:30px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--g400);transition:background .2s,color .2s}
+.lang button:hover{color:var(--white)}
+.lang button.on{background:var(--white);color:var(--black)}
+
+/* ---------- HERO ---------- */
+.hero{position:relative;background:var(--black);color:var(--white);min-height:100svh;display:flex;align-items:center;overflow:hidden;padding:120px 0 80px}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 120%,rgba(255,255,255,.10),transparent 55%),linear-gradient(to bottom,transparent 70%,var(--black))}
+.spot{position:absolute;width:640px;height:640px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.10),transparent 60%);transform:translate(-50%,-50%);pointer-events:none;left:70%;top:40%;transition:left .6s var(--ease),top .6s var(--ease)}
+.hero .container{position:relative;z-index:2;display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;width:100%}
+.status{display:inline-flex;align-items:center;gap:10px;padding:7px 14px;border:1px solid rgba(255,255,255,.15);border-radius:999px;color:var(--g300);background:rgba(255,255,255,.04)}
+.status i{width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 0 0 rgba(255,255,255,.7);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+.hero h1{font-size:clamp(44px,7.4vw,92px);line-height:.98;letter-spacing:-.045em;font-weight:700;margin:26px 0 22px}
+.hero h1 .line{display:block;overflow:hidden;padding-bottom:.06em}
+.hero h1 .line>span{display:inline-block;transform:translateY(105%);animation:rise 1s var(--ease) forwards}
+.hero h1 .line:nth-child(2)>span{animation-delay:.12s}
+@keyframes rise{to{transform:none}}
+.rotator{position:relative;display:inline-grid!important;color:var(--g400)}
+.rotator b{grid-area:1/1;font-weight:700;opacity:0;transform:translateY(40%);transition:opacity .5s,transform .6s var(--ease)}
+.rotator b.on{opacity:1;transform:none}
+.rotator b.off{opacity:0;transform:translateY(-40%)}
+.hero p.lead{font-size:clamp(16px,1.6vw,19px);color:var(--g400);max-width:520px;opacity:0;animation:fade .9s .45s forwards}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px;opacity:0;animation:fade .9s .6s forwards}
+@keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+.stack{position:relative;height:440px;perspective:1200px;opacity:0;animation:fade 1.1s .5s forwards}
+.float{position:absolute;width:260px;padding:20px;border-radius:20px;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:transform .5s var(--ease);will-change:transform}
+.float .ico{width:44px;height:44px;border-radius:12px;background:var(--white);color:var(--black);display:grid;place-items:center;margin-bottom:28px}
+.float .ico svg{width:22px;height:22px}
+.float h3{font-size:20px;letter-spacing:-.02em}
+.float p{font-size:13.5px;color:var(--g400);margin-top:4px}
+.float .tagline{display:flex;justify-content:space-between;margin-top:18px;color:var(--g500)}
+.f1{top:0;left:8%;animation:bob 7s ease-in-out infinite}
+.f2{top:140px;right:0;animation:bob 8s ease-in-out -2s infinite}
+.f3{top:285px;left:0;animation:bob 9s ease-in-out -4s infinite}
+@keyframes bob{50%{translate:0 -12px}}
+
+/* ---------- MARQUEE ---------- */
+.marquee{background:var(--black);color:var(--g500);border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;padding:18px 0}
+.marquee .track{display:flex;gap:44px;width:max-content;animation:scroll 38s linear infinite}
+.marquee span{font-size:15px;letter-spacing:.14em;display:flex;align-items:center;gap:44px;white-space:nowrap}
+.marquee span::after{content:"✦";color:var(--g700)}
+@keyframes scroll{to{transform:translateX(-50%)}}
+
+/* ---------- STATS ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}
+.stat{padding:38px 24px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat strong{display:block;font-size:clamp(30px,4vw,46px);letter-spacing:-.04em;font-weight:700;line-height:1;background:linear-gradient(180deg,#fff,#9a9a9a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat .mono{color:var(--g500);margin-top:10px;display:block}
+
+
+/* ---------- ORDER FEED ---------- */
+.feed{border-bottom:1px solid var(--line);padding:56px 0 60px}
+.feed-head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:26px}
+.feed-head h2{font-size:clamp(26px,3.4vw,40px);letter-spacing:-.03em;margin:8px 0 0;color:var(--white)}
+.feed-live{display:flex;gap:10px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--g300);background:rgba(255,255,255,.03)}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:pulse 1.8s infinite}
+.pill.amber .dot{background:#f59e0b;box-shadow:0 0 0 0 rgba(245,158,11,.6);animation-name:pulseA}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+@keyframes pulseA{70%{box-shadow:0 0 0 8px rgba(245,158,11,0)}100%{box-shadow:0 0 0 0 rgba(245,158,11,0)}}
+.feed-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fo{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.025);min-width:0}
+.fo.proc{border-color:rgba(245,158,11,.35);background:rgba(245,158,11,.05)}
+.fo .av{flex:none;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center;font-weight:700;font-size:14px;color:var(--white);text-transform:uppercase}
+.fo .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.fo .tx b{font-weight:600;color:var(--white);font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fo .tx span{font-size:13px;color:var(--g500);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fo .rt{flex:none;text-align:right;display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.fo .rt .pr{font-weight:600;font-variant-numeric:tabular-nums;color:var(--g200);font-size:14px}
+.fo .rt .st{font-size:11.5px;color:var(--g500)}
+.fo .rt .st.ok{color:#4ade80}
+.fo .rt .st.wt{color:#fbbf24}
+.feed-sum{margin-top:14px;color:var(--g500);font-size:13px}
+@media (max-width:720px){.feed{padding:40px 0 44px}.feed-list{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- SHOP ---------- */
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+section.shop{position:relative;padding:110px 0 110px;overflow:clip}
+section.shop::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:30px 30px;
+  -webkit-mask-image:radial-gradient(ellipse 70% 40% at 50% 0%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse 70% 40% at 50% 0%,#000 20%,transparent 75%)}
+section.shop .container{position:relative;z-index:1}
+.shop-head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:40px}
+h2{font-size:clamp(34px,5vw,58px);letter-spacing:-.04em;line-height:1;font-weight:700;background:linear-gradient(180deg,#fff 30%,#8a8a8a);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.08em}
+.shop-head p{color:var(--g500);max-width:340px;font-size:15px}
+
+.shop-layout{display:grid;grid-template-columns:236px minmax(0,1fr);grid-template-areas:"side toolbar" "side results";gap:22px 40px;align-items:start}
+
+/* toolbar */
+.toolbar{grid-area:toolbar;display:flex;gap:10px}
+.search{position:relative;flex:1;min-width:0}
+.search input{width:100%;height:48px;border-radius:14px;border:1px solid var(--line);background:#0f0f0f;color:var(--white);padding:0 44px 0 46px;font:inherit;font-size:15px;transition:border-color .2s,box-shadow .2s}
+.search input::placeholder{color:var(--g500)}
+.search input:focus{outline:0;border-color:rgba(255,255,255,.4);box-shadow:0 0 0 4px rgba(255,255,255,.06)}
+.search input::-webkit-search-cancel-button{display:none}
+.search>svg{position:absolute;left:16px;top:15px;width:18px;height:18px;color:var(--g500);pointer-events:none}
+.search .clear{position:absolute;right:8px;top:8px;width:32px;height:32px;border-radius:9px;display:none;place-items:center;color:var(--g400)}
+.search .clear:hover{background:rgba(255,255,255,.08);color:#fff}
+.search .clear svg{width:14px;height:14px}
+.search.has .clear{display:grid}
+.sort{position:relative;flex:none}
+.sort select{appearance:none;-webkit-appearance:none;height:48px;border-radius:14px;border:1px solid var(--line);background:#0f0f0f;color:var(--g200);font:inherit;font-size:14.5px;padding:0 40px 0 16px;cursor:pointer;transition:border-color .2s}
+.sort select:hover{border-color:rgba(255,255,255,.25)}
+.sort select:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.sort::after{content:"";position:absolute;right:16px;top:50%;width:7px;height:7px;border-right:1.6px solid var(--g400);border-bottom:1.6px solid var(--g400);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.sort option{background:#161616;color:#fff}
+
+/* sidebar filters */
+.side{grid-area:side;position:sticky;top:92px;display:flex;flex-direction:column;gap:26px;transition:opacity .3s}
+.side.muted{opacity:.35;pointer-events:none}
+.fgroup h4{font-size:13px;font-weight:500;color:var(--g500);margin:0 0 8px 12px}
+.flist{display:flex;flex-direction:column;gap:3px}
+.fbtn{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 12px;border-radius:12px;color:var(--g400);font-weight:500;font-size:14.5px;text-align:left;transition:background .2s,color .2s}
+.fbtn svg{width:19px;height:19px;flex:none}
+.fbtn .n{margin-left:auto;font-size:12.5px;color:var(--g600);font-variant-numeric:tabular-nums}
+.fbtn:hover{background:rgba(255,255,255,.06);color:var(--white)}
+.fbtn.on{background:var(--white);color:var(--black)}
+.fbtn.on .n{color:var(--g600)}
+.fsub{display:flex;align-items:center;gap:10px;width:100%;min-height:38px;padding:0 12px;border-radius:10px;color:var(--g400);font-size:14px;text-align:left;transition:background .2s,color .2s}
+.fsub::before{content:"";width:7px;height:7px;border-radius:50%;border:1.5px solid var(--g600);flex:none;transition:background .2s,border-color .2s}
+.fsub .n{margin-left:auto;font-size:12.5px;color:var(--g600);font-variant-numeric:tabular-nums}
+.fsub:hover{color:var(--white);background:rgba(255,255,255,.05)}
+.fsub.on{color:var(--white);background:rgba(255,255,255,.08)}
+.fsub.on::before{background:var(--white);border-color:var(--white)}
+.fgroup[hidden]{display:none}
+
+/* results */
+.results{grid-area:results;min-width:0}
+.warn{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;margin-bottom:16px;border:1px solid rgba(239,68,68,.45);background:rgba(239,68,68,.09);border-radius:16px;animation:cardIn .4s var(--ease) both}
+.warn[hidden]{display:none}
+.warn svg{flex:none;width:24px;height:24px;margin-top:1px;color:#f87171}
+.warn strong{display:block;color:#fca5a5;font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px}
+.warn p{margin:0;color:var(--g200,#e5e5e5);font-size:14.5px;line-height:1.55}
+.warn.sm{margin:0 0 16px;padding:12px 14px}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:30px;margin-bottom:16px;color:var(--g500);font-size:14px}
+.meta b{color:var(--white);font-weight:600}
+.meta button{color:var(--g300);font-size:13.5px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--g700)}
+.meta button:hover{color:#fff}
+.blurb{color:var(--g500);font-size:14.5px;margin:-6px 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(224px,1fr));gap:18px}
+
+.card{position:relative;display:flex;flex-direction:column;text-align:left;background:#0e0e0e;border:1px solid var(--line);border-radius:20px;padding:8px;transition:border-color .25s,transform .35s var(--ease),background .25s;animation:cardIn .5s var(--ease) both;animation-delay:var(--d,0ms)}
+@keyframes cardIn{from{opacity:0;transform:translateY(14px)}}
+.card:hover{border-color:rgba(255,255,255,.3);background:#131313;transform:translateY(-3px)}
+.thumb{position:relative;aspect-ratio:1/1;border-radius:14px;background:#161616;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover;transition:transform .7s var(--ease)}
+.card:hover .thumb img,.card:hover .ph svg{transform:scale(1.05)}
+.ph{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.10),transparent 60%),repeating-linear-gradient(135deg,#121212 0 14px,#161616 14px 28px)}
+.ph svg{width:60px;height:60px;color:var(--g600);transition:transform .7s var(--ease),color .3s}
+.card:hover .ph svg{color:var(--g400)}
+.tag{position:absolute;left:10px;top:10px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:500;color:var(--g200);background:rgba(10,10,10,.6);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.card .body{display:flex;flex-direction:column;flex:1;gap:3px;padding:14px 10px 8px}
+.card h3{font-size:16px;font-weight:600;letter-spacing:-.015em;line-height:1.3;color:var(--white)}
+.crumb{font-size:13px;color:var(--g500);line-height:1.4}
+.card .row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:16px}
+.price{font-size:22px;font-weight:700;letter-spacing:-.035em;color:var(--white);font-variant-numeric:tabular-nums}
+.price small{font-size:12.5px;font-weight:500;color:var(--g500);margin-right:3px;letter-spacing:0}
+.add{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--white);font-size:13.5px;font-weight:600;transition:background .25s,color .25s}
+.add svg{width:14px;height:14px;transition:transform .25s var(--ease)}
+.card:hover .add{background:var(--white);color:var(--black)}
+.card:hover .add svg{transform:translateX(2px)}
+.empty{grid-column:1/-1;text-align:center;padding:72px 20px;border:1px dashed rgba(255,255,255,.12);border-radius:20px;color:var(--g500)}
+.empty strong{display:block;color:var(--white);font-size:18px;margin-bottom:6px}
+.empty .btn{margin-top:20px}
+.skel{aspect-ratio:3/4;border-radius:20px;background:linear-gradient(90deg,#101010,#1a1a1a,#101010);background-size:200% 100%;animation:sh 1.3s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+
+/* ---------- HOW ---------- */
+section.how{padding:110px 0;border-top:1px solid var(--line)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:46px}
+.step{padding:30px;border:1px solid var(--line);border-radius:var(--radius);position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01));transition:border-color .3s,transform .45s var(--ease)}
+.step:hover{border-color:rgba(255,255,255,.25);transform:translateY(-4px)}
+.step .num{font-family:var(--mono);font-size:13px;color:var(--g500)}
+.step h3{font-size:22px;letter-spacing:-.02em;margin:46px 0 8px;color:var(--white)}
+.step p{color:var(--g500);font-size:15px}
+.step .big{position:absolute;right:-6px;top:-24px;font-size:140px;font-weight:800;letter-spacing:-.06em;color:rgba(255,255,255,.035);line-height:1;z-index:-1;transition:color .4s,transform .6s var(--ease)}
+.step:hover .big{color:rgba(255,255,255,.08);transform:translateY(8px)}
+
+/* ---------- CTA + FOOTER ---------- */
+.final{color:var(--white);padding:110px 0 0;overflow:hidden;border-top:1px solid var(--line)}
+.final h2{font-size:clamp(40px,7vw,96px);max-width:900px}
+.final h2 span{color:var(--g600);-webkit-text-fill-color:var(--g600)}
+.final .cta{opacity:1;animation:none}
+footer{margin-top:110px;border-top:1px solid var(--line);padding:28px 0;color:var(--g500);font-size:13.5px}
+footer .container{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.wordmark{font-size:clamp(70px,17vw,240px);font-weight:800;letter-spacing:-.06em;line-height:.8;white-space:nowrap;margin-top:70px;text-align:center;user-select:none;background:linear-gradient(180deg,#1f1f1f,#0a0a0a 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ---------- MODAL ---------- */
+.modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px;visibility:hidden}
+.modal.open{visibility:visible}
+.modal .bg{position:absolute;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .35s}
+.modal.open .bg{opacity:1}
+.sheet{position:relative;width:min(920px,100%);max-height:calc(100svh - 32px);overflow:auto;overscroll-behavior:contain;background:#0e0e0e;border:1px solid rgba(255,255,255,.1);box-shadow:0 40px 120px -20px rgba(0,0,0,.9);border-radius:26px;display:grid;grid-template-columns:1fr 1fr;opacity:0;transform:translateY(30px) scale(.98);transition:opacity .35s,transform .5s var(--ease)}
+.modal.open .sheet{opacity:1;transform:none}
+.m-media{position:relative;margin:10px;border-radius:18px;overflow:hidden;background:#161616;min-height:400px}
+.m-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sheet .info{padding:34px 30px 26px 22px;display:flex;flex-direction:column;min-width:0}
+.sheet .crumb{font-size:13.5px;padding-right:44px}
+.sheet h3{font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1.12;margin:8px 0 0;color:var(--white)}
+.sheet .price{font-size:36px;margin:16px 0 0}
+.sheet .desc{color:var(--g400);white-space:pre-line;font-size:15px;margin-top:16px}
+.sheet .desc:empty{display:none}
+.how-mini{list-style:none;margin:24px 0 24px;padding:16px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.025);display:flex;flex-direction:column;gap:12px;counter-reset:s}
+.how-mini li{display:flex;gap:12px;align-items:center;font-size:14px;color:var(--g300);counter-increment:s}
+.how-mini li::before{content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--white)}
+.sheet .btn{justify-content:center;height:54px;font-size:16px;margin-top:auto}
+.sheet .note{color:var(--g500);font-size:13px;margin-top:12px;text-align:center}
+.close{position:absolute;top:16px;right:16px;z-index:3;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:var(--white);display:grid;place-items:center;transition:background .2s}
+.close:hover{background:rgba(255,255,255,.18)}
+.close svg{width:16px;height:16px}
+.more{grid-column:1/-1;padding:20px 24px 26px;border-top:1px solid var(--line)}
+.more:empty{display:none}
+.more h4{font-size:14px;font-weight:600;color:var(--g300);margin-bottom:12px}
+.more .list{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mini{display:flex;align-items:center;gap:12px;padding:8px;border:1px solid var(--line);border-radius:14px;text-align:left;min-width:0;transition:border-color .2s,background .2s}
+.mini:hover{border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.04)}
+.mini .mt{position:relative;flex:none;width:52px;height:52px;border-radius:10px;overflow:hidden;background:#161616}
+.mini .mt img{width:100%;height:100%;object-fit:cover}
+.mini .mt .ph svg{width:24px;height:24px}
+.mini span.t{display:block;font-size:13.5px;font-weight:600;line-height:1.25;color:var(--white);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini span.p{display:block;font-size:13px;color:var(--g500);margin-top:2px}
+.mini .tx{min-width:0}
+
+.sheet.co{width:min(500px,100%);grid-template-columns:1fr;padding:30px 26px 26px}
+.co h3{font-size:24px;padding-right:44px;margin:0}
+.co .sum{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:16px 0 4px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03)}
+.co .sum b{font-weight:600;color:var(--white);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.co .sum .price{font-size:20px;margin:0;flex:none}
+.co .fld{display:block;margin-top:16px}
+.co .fld>span{display:block;font-size:13.5px;font-weight:600;color:var(--g200);margin-bottom:6px}
+.co .fld small{display:block;font-size:12.5px;color:var(--g500);margin-top:6px}
+.co input[type=text]{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:#0a0a0a;color:var(--white);padding:0 14px;font:inherit;font-size:15px}
+.co input[type=text]:focus{outline:0;border-color:rgba(255,255,255,.4);box-shadow:0 0 0 4px rgba(255,255,255,.06)}
+.co .qr{margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.025);text-align:center}
+.co .qr img{width:min(220px,70%);border-radius:12px;background:#fff;display:block;margin:0 auto 10px}
+.co .qr p{margin:0;font-size:13.5px;color:var(--g400)}
+.co .qr b{color:var(--white)}
+.co .file{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 14px;border:1px dashed rgba(255,255,255,.22);border-radius:12px;cursor:pointer;color:var(--g400);font-size:14px}
+.co .file:hover{border-color:rgba(255,255,255,.45)}
+.co .file span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.co .file.has{border-style:solid;color:var(--white)}
+.co .agree{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:13.5px;color:var(--g300);cursor:pointer}
+.co .agree input{margin-top:3px;width:18px;height:18px;flex:none;accent-color:#fff}
+.co [hidden]{display:none !important}
+.co .err{margin-top:14px;color:#fca5a5;font-size:14px;min-height:0}
+.co .err:empty{display:none}
+.co .btn{width:100%;justify-content:center;height:52px;margin-top:18px}
+.co .btn[disabled]{opacity:.55;pointer-events:none}
+.co .ok{text-align:center;padding:26px 6px 6px}
+.co .ok .tick{width:56px;height:56px;border-radius:50%;background:rgba(34,197,94,.14);color:#4ade80;display:grid;place-items:center;margin:0 auto 18px;font-size:28px}
+.co .ok p{color:var(--g400);margin:10px 0 0}
+.toast{position:fixed;left:50%;bottom:24px;z-index:200;background:var(--white);color:var(--black);font-weight:500;padding:13px 20px;border-radius:999px;font-size:14px;transform:translate(-50%,calc(100% + 40px));visibility:hidden;transition:transform .5s var(--ease),visibility .5s;max-width:calc(100% - 32px);box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.toast.show{transform:translate(-50%,0);visibility:visible}
+/* ---- Troli ---- */
+.cartbtn{border:1px solid currentColor;opacity:.9;position:relative}
+.cartbtn:hover{opacity:1}
+.cartbtn .cnt{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--white);color:var(--black);font-size:12px;font-weight:700;display:grid;place-items:center;line-height:1}
+.cartbtn .cnt[hidden],.cartbar[hidden]{display:none!important}
+.sheet .btn.cartadd{height:50px;font-size:15px;margin-top:10px;background:transparent;color:var(--white);border:1px solid rgba(255,255,255,.28)}
+.sheet .btn.cartadd:hover{border-color:rgba(255,255,255,.6)}
+.cartbar{position:fixed;left:50%;bottom:16px;z-index:90;width:min(560px,calc(100% - 24px));transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:20px;background:var(--white);color:var(--black);box-shadow:0 18px 50px rgba(0,0,0,.55);animation:barUp .4s var(--ease)}
+@keyframes barUp{from{opacity:0;transform:translate(-50%,24px)}to{opacity:1;transform:translate(-50%,0)}}
+.cartbar .cb-info{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left;font-weight:600;font-size:14.5px;color:var(--black)}
+.cartbar .cb-info span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cartbar .cb-go{flex:none;height:44px;padding:0 18px;border-radius:14px;background:var(--black);color:var(--white);font-weight:600;font-size:14px}
+body.hasbar{padding-bottom:92px}
+body.hasbar .toast{bottom:92px}
+.co .cl{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.co .cl .cm{flex:1;min-width:0;display:flex;flex-direction:column}
+.co .cl .cm b{font-weight:600;color:var(--white);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.co .cl .cm span{font-size:12.5px;color:var(--g500);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.co .cl .cp{flex:none;font-weight:600;font-variant-numeric:tabular-nums;color:var(--g200)}
+.co .cl .crm{flex:none;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.08);color:var(--g300);font-size:18px;line-height:1;display:grid;place-items:center}
+.co .cl .crm:hover{background:rgba(255,255,255,.16);color:var(--white)}
+.co #cartList,.co #coList{margin-top:12px}
+.co .cempty{color:var(--g500);text-align:center;padding:26px 0;margin:0}
+.co .cartclear{display:block;margin:12px auto 0;color:var(--g500);font-size:13.5px;text-decoration:underline}
+.co .cartclear:hover{color:var(--white)}
+
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width:980px){
+  .shop-layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"toolbar" "side" "results";gap:16px}
+  .side{position:static;gap:10px}
+  .side.muted{display:none}
+  .fgroup h4{display:none}
+  .flist{flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:8px;margin:0 -16px;padding:0 16px;-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
+  .flist::-webkit-scrollbar{display:none}
+  .fbtn{width:auto;flex:none;min-height:42px;padding:0 16px;border:1px solid var(--line);border-radius:999px}
+  .fbtn svg{display:none}
+  .fsub{width:auto;flex:none;min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;font-size:13.5px}
+  .fsub::before{display:none}
+  .fsub.on{background:var(--g800);border-color:var(--g700)}
+  .fbtn .n,.fsub .n{margin-left:2px}
+}
+@media (max-width:900px){
+  .hero .container{grid-template-columns:1fr}
+  .stack{display:none}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stat:nth-child(2){border-right:0}
+  .stat:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .steps{grid-template-columns:1fr}
+  .sheet{grid-template-columns:1fr}
+  .m-media{min-height:0;aspect-ratio:16/11}
+  .sheet .info{padding:6px 22px 22px}
+  .more .list{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .container{padding:0 16px}
+  .nav-links{display:none}
+  .nav .container{justify-content:space-between}
+  .stat{padding:26px 16px}
+  section.shop{padding:80px 0 80px}
+  .shop-head{margin-bottom:28px}
+  .toolbar{flex-direction:column}
+  .sort select{width:100%}
+  .grid{grid-template-columns:1fr 1fr;gap:10px}
+  .card{padding:6px;border-radius:16px}
+  .thumb{border-radius:11px}
+  .card .body{padding:11px 6px 6px}
+  .card h3{font-size:14.5px}
+  .crumb{font-size:12px}
+  .price{font-size:18px}
+  .add{display:none}
+  .tag{display:none}
+  .ph svg{width:42px;height:42px}
+  .modal{padding:0;place-items:end center}
+  .sheet{max-height:92svh;border-radius:24px 24px 0 0;transform:translateY(40px)}
+  .sheet h3{font-size:25px}
+  .sheet .price{font-size:30px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<!-- ICON SPRITES -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+    <symbol id="i-cube" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></symbol>
+    <symbol id="i-motor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5l4-7h5l4 7M9.5 9.5L8 6H5.5M14.5 9.5l1.5-3.5h2.5"/></symbol>
+    <symbol id="i-car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16v-4l2.2-5.2A2 2 0 0 1 7 5.5h10a2 2 0 0 1 1.8 1.3L21 12v4a1 1 0 0 1-1 1h-1.5M5.5 17H4a1 1 0 0 1-1-1"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/><path d="M9.5 17h5M3.5 12h17"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 10l-2 2 2 2M15 10l2 2-2 2M13 9l-2 6"/></symbol>
+    <symbol id="i-robux" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z"/><path d="M12 7l4.3 2.5v5L12 17l-4.3-2.5v-5z"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+    <symbol id="i-boost" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 2l7 6-7 14-7-14z"/><path d="M5 8h14M9.5 8L12 22l2.5-14"/></symbol>
+  </defs>
+</svg>
+
+<nav class="nav" id="nav">
+  <div class="container">
+    <a href="#" class="logo">StayHottt <span class="mono">Store</span></a>
+    <div class="nav-links">
+      <a href="#kedai" data-i18n="navShop">Kedai</a>
+      <a href="#cara" data-i18n="navHow">Cara beli</a>
+      <a href="https://discord.gg/smHNrTMqey" class="js-discord" target="_blank" rel="noopener">Discord</a>
+    </div>
+    <div class="lang" id="lang" role="group" aria-label="Bahasa / Language"><button type="button" data-l="ms">BM</button><button type="button" data-l="en">EN</button></div>
+    <button type="button" class="btn btn-sm cartbtn" id="cartBtn" aria-label="Troli"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L21.5 7H6"/></svg><span data-i18n="cartT">Troli</span><span class="cnt" id="cartCnt" hidden>0</span></button>
+    <a href="/admin.html" class="btn btn-sm admin">Admin</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <canvas id="grid"></canvas>
+  <div class="spot" id="spot"></div>
+  <div class="container">
+    <div>
+      <span class="status mono"><i></i><span data-i18n="status">Online · Penghantaran automatik</span></span>
+      <h1>
+        <span class="line"><span data-i18n="h1a">Tingkatkan game&nbsp;anda</span></span>
+        <span class="line"><span><span data-i18n="h1b">dengan</span> <span class="rotator" id="rotator"><b class="on">Roblox Assets.</b><b>Robux.</b><b>Server Boost.</b></span></span></span>
+      </h1>
+      <p class="lead" id="lead" data-i18n="lead">Roblox assets, Robux &amp; Discord boost. Pantas, selamat dan dihantar terus ke DM Discord anda.</p>
+      <div class="cta">
+        <a href="#kedai" class="btn btn-white"><span data-i18n="seeShop">Lihat kedai</span> <svg><use href="#i-arrow"/></svg></a>
+        <a href="https://discord.gg/smHNrTMqey" class="btn btn-ghost js-discord" target="_blank" rel="noopener">Join Discord</a>
+      </div>
+    </div>
+    <div class="stack" id="stack" aria-hidden="true">
+      <div class="float f1" data-depth="18"><div class="ico"><svg><use href="#i-cube"/></svg></div><h3>Roblox Assets</h3><p>Motor, kereta &amp; sistem siap pakai</p><div class="tagline mono"><span>.rbxm</span><span>→ DM</span></div></div>
+      <div class="float f2" data-depth="34"><div class="ico"><svg><use href="#i-robux"/></svg></div><h3>Robux</h3><p>Pakej mengikut bajet</p><div class="tagline mono"><span>R$</span><span>Pantas</span></div></div>
+      <div class="float f3" data-depth="24"><div class="ico"><svg><use href="#i-boost"/></svg></div><h3>Server Boost</h3><p>Naikkan tahap server anda</p><div class="tagline mono"><span>Discord</span><span>Level up</span></div></div>
+    </div>
+  </div>
+</header>
+
+<div class="marquee mono" aria-hidden="true"><div class="track" id="marquee"></div></div>
+
+<div class="container">
+  <div class="stats">
+    <div class="stat reveal"><strong id="statItems">0</strong><span class="mono" data-i18n="stItems">Item dalam kedai</span></div>
+    <div class="stat reveal"><strong>3</strong><span class="mono" data-i18n="stCats">Kategori</span></div>
+    <div class="stat reveal"><strong>&lt;1 min</strong><span class="mono" data-i18n="stDeliv">Penghantaran</span></div>
+    <div class="stat reveal"><strong>24/7</strong><span class="mono" data-i18n="stAuto">Sistem auto</span></div>
+  </div>
+</div>
+
+<section class="feed" id="feed" hidden>
+  <div class="container">
+    <div class="feed-head">
+      <div><span class="mono" style="color:var(--g500)" data-i18n="feEye">— Aktiviti kedai</span><h2 data-i18n="feTitle">Order terkini</h2></div>
+      <div class="feed-live" id="feLive"></div>
+    </div>
+    <div class="feed-list" id="feList" aria-live="polite"></div>
+    <p class="feed-sum" id="feSum"></p>
+  </div>
+</section>
+
+<section class="shop" id="kedai">
+  <div class="container">
+    <div class="shop-head reveal">
+      <h2 data-i18n="navShop">Kedai</h2>
+      <p data-i18n="shopSub">Pilih item, buat pembayaran melalui Touch 'n Go dan terima terus di DM Discord anda.</p>
+    </div>
+    <div class="shop-layout">
+      <div class="toolbar">
+        <label class="search" id="searchWrap"><svg><use href="#i-search"/></svg><input id="q" type="search" data-i18n-ph="ph" placeholder="Cari motor, kereta, robux…" aria-label="Cari item" autocomplete="off"><button type="button" class="clear" id="qClear" aria-label="Kosongkan carian"><svg><use href="#i-x"/></svg></button></label>
+        <label class="sort"><span class="sr" hidden>Susun</span><select id="sort" aria-label="Susun item">
+          <option value="high" data-i18n="sHigh">Harga: tinggi ke rendah</option>
+          <option value="low" data-i18n="sLow">Harga: rendah ke tinggi</option>
+          <option value="def" data-i18n="sDef">Susunan asal</option>
+          <option value="az" data-i18n="sAz">Nama A–Z</option>
+        </select></label>
+      </div>
+      <aside class="side" id="side" aria-label="Filter">
+        <div class="fgroup"><h4 data-i18n="gCat">Kategori</h4><div class="flist" id="cats"></div></div>
+        <div class="fgroup" id="gSub" hidden><h4 id="hSub">Jenis</h4><div class="flist" id="subs"></div></div>
+        <div class="fgroup" id="gSub2" hidden><h4 id="hSub2">Pilihan</h4><div class="flist" id="subs2"></div></div>
+      </aside>
+      <div class="results">
+        <div class="warn" id="robuxWarn" role="alert" hidden><svg><use href="#i-warn"/></svg><div><strong data-i18n="wTitle">Notis Penting</strong><p data-i18n="wText"></p></div></div>
+        <div class="meta" id="meta" aria-live="polite"></div>
+        <div class="grid" id="grid-items">
+          <div class="skel"></div><div class="skel"></div><div class="skel"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="how" id="cara">
+  <div class="container">
+    <span class="eyebrow mono reveal" data-i18n="howEye">— Cara beli</span>
+    <h2 class="reveal" data-i18n="howTitle">Tiga langkah. Siap.</h2>
+    <div class="steps">
+      <div class="step reveal"><span class="big">01</span><span class="num" data-i18n="s1n">01 / Pilih</span><h3 data-i18n="s1h">Pilih item</h3><p data-i18n="s1p">Cari dalam kategori Roblox Assets, Robux atau Discord Server Boost.</p></div>
+      <div class="step reveal"><span class="big">02</span><span class="num" data-i18n="s2n">02 / Bayar</span><h3 data-i18n="s2h">Bayar guna TNG</h3><p data-i18n="s2p">Scan QR Touch 'n Go dan simpan screenshot resit.</p></div>
+      <div class="step reveal"><span class="big">03</span><span class="num" data-i18n="s3n">03 / Terima</span><h3 data-i18n="s3h">Terus ke DM</h3><p data-i18n="s3p">Muat naik resit dan bot Discord kami akan menghantar item ke DM anda serta-merta.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="container">
+    <h2 class="reveal"><span class="t1" data-i18n="finA" style="color:inherit;-webkit-text-fill-color:inherit">Sedia untuk upgrade?</span> <span data-i18n="finB">Jom mula.</span></h2>
+    <div class="cta reveal">
+      <a href="#kedai" class="btn btn-white"><span data-i18n="start">Mula membeli</span> <svg><use href="#i-arrow"/></svg></a>
+      <a href="https://discord.gg/smHNrTMqey" class="btn btn-ghost js-discord" target="_blank" rel="noopener">Join Discord</a>
+    </div>
+    <div class="wordmark" aria-hidden="true">STAYHOTTT</div>
+  </div>
+  <footer>
+    <div class="container">
+      <span id="copy"></span>
+      <a href="/admin.html">Admin</a>
+    </div>
+  </footer>
+</section>
+
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="bg" data-close></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <button class="close" data-close aria-label="Close" data-i18n-aria="close"><svg><use href="#i-x"/></svg></button>
+    <div class="m-media" id="mThumb"></div>
+    <div class="info">
+      <span class="crumb" id="mCrumb"></span>
+      <h3 id="mTitle"></h3>
+      <div class="price" id="mPrice"></div>
+      <p class="desc" id="mDesc"></p>
+      <div class="warn sm" id="mWarn" hidden><svg><use href="#i-warn"/></svg><div><strong data-i18n="wTitle">Notis Penting</strong><p data-i18n="wText"></p></div></div>
+      <ol class="how-mini">
+        <li data-i18n="m1">Bayar guna QR Touch 'n Go</li>
+        <li data-i18n="m2">Isi username Discord dan muat naik resit</li>
+        <li data-i18n="m3">Terima item di DM Discord anda</li>
+      </ol>
+      <button class="btn btn-white" id="mBuy"><span data-i18n="buy">Beli sekarang</span> <svg><use href="#i-arrow"/></svg></button>
+      <button class="btn cartadd" id="mCart" type="button"><span id="mCartTxt">Tambah ke troli</span></button>
+      <p class="note" data-i18n="note">Pastikan anda telah menyertai server kami dan membuka DM.</p>
+    </div>
+    <div class="more" id="mMore"></div>
+  </div>
+</div>
+
+<div class="modal" id="co" aria-hidden="true">
+  <div class="bg" data-coclose></div>
+  <div class="sheet co" role="dialog" aria-modal="true" aria-labelledby="coTitle">
+    <button class="close" data-coclose aria-label="Close" data-i18n-aria="close"><svg><use href="#i-x"/></svg></button>
+    <div id="coForm">
+      <h3 id="coTitle" data-i18n="coTitle">Checkout</h3>
+      <div class="sum"><b id="coItem"></b><span class="price" id="coPrice"></span></div>
+      <div id="coList"></div>
+      <div class="warn sm" id="coWarn" hidden style="margin-top:14px"><svg><use href="#i-warn"/></svg><div><strong data-i18n="wTitle">Notis Penting</strong><p data-i18n="wText"></p></div></div>
+
+      <label class="fld"><span data-i18n="fDc">Username Discord</span>
+        <input type="text" id="coDc" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" data-i18n-ph="fDcPh" placeholder="contoh: stayhottt">
+        <small id="coDcH" data-i18n="fDcH">Anda mesti telah menyertai server kami dan membuka DM.</small></label>
+
+      <label class="fld" id="coRbWrap"><span data-i18n="fRb">Username Roblox</span>
+        <input type="text" id="coRb" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20" data-i18n-ph="fRbPh" placeholder="Username Roblox anda">
+        <small data-i18n="fRbH">Username (bukan display name). Sila semak dengan teliti sebelum menghantar.</small></label>
+
+      <div class="qr"><img id="coQr" src="/tng-qr.png" alt="QR Touch 'n Go"><p id="coQrTxt"></p></div>
+
+      <label class="fld" style="display:none"><span data-i18n="fTx">Transaction ID (TNG)</span>
+        <input type="text" id="coTx" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="48" data-i18n-ph="fTxPh" placeholder="Salin dari resit TNG">
+      </label>
+
+      <div class="fld"><span data-i18n="fRc">Resit pembayaran</span>
+        <label class="file" id="coFileWrap"><svg width="18" height="18"><use href="#i-cube"/></svg><span id="coFileTxt" data-i18n="fRcH">Pilih gambar resit</span>
+        <input type="file" id="coFile" accept="image/*" hidden></label></div>
+
+      <label class="agree" id="coAgreeWrap" hidden><input type="checkbox" id="coAgree"><span data-i18n="fAgree">Saya faham bahawa hanya akaun berumur 18 tahun ke atas atau akaun ibu bapa (parent account) dibenarkan membeli Robux ini.</span></label>
+
+      <div class="err" id="coErr" role="alert"></div>
+      <button class="btn btn-white" id="coSend" type="button"><span id="coSendTxt" data-i18n="coSend">Hantar order</span></button>
+    </div>
+    <div class="ok" id="coOk" hidden>
+      <div class="tick">✓</div>
+      <h3 data-i18n="coOk">Order diterima!</h3>
+      <p id="coOkNo" style="color:var(--white);font-weight:600"></p>
+      <a class="btn btn-white" id="coFb" href="#" hidden style="margin-top:14px"><span data-i18n="fbBtn">Beri feedback</span></a>
+      <p id="coOkDesc" data-i18n="coOkD">Pentadbir akan menyemak pembayaran dan menghantar item anda tidak lama lagi. Sila semak DM Discord anda.</p>
+      <button class="btn btn-white" type="button" data-coclose style="margin-top:22px"><span data-i18n="close">Tutup</span></button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="cartM" aria-hidden="true">
+  <div class="bg" data-cclose></div>
+  <div class="sheet co" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+    <button class="close" data-cclose aria-label="Close" data-i18n-aria="close"><svg><use href="#i-x"/></svg></button>
+    <h3 id="cartTitle" data-i18n="cartT">Troli</h3>
+    <div id="cartList"></div>
+    <div class="sum"><b data-i18n="cartTotal">Jumlah</b><span class="price" id="cartTotal"></span></div>
+    <button class="btn btn-white" id="cartGo" type="button"><span data-i18n="cartCheckout">Checkout sekarang</span></button>
+    <button class="cartclear" id="cartClear" type="button" data-i18n="cartClear">Kosongkan troli</button>
+  </div>
+</div>
+
+<div class="cartbar" id="cartBar" hidden>
+  <button type="button" class="cb-info" id="cartBarOpen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L21.5 7H6"/></svg><span id="cartBarTxt"></span></button>
+  <button type="button" class="cb-go" id="cartBarGo" data-i18n="cartCheckout">Checkout sekarang</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+
+/* ---------- Nav on scroll ---------- */
+const nav = $('#nav');
+const onScroll = () => nav.classList.toggle('scrolled', scrollY > innerHeight * 0.85 - 68);
+addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+/* ---------- Animated grid canvas ---------- */
+(function grid() {
+  const c = $('#grid'), ctx = c.getContext('2d');
+  let w, h, dpr, mx = -999, my = -999, t = 0;
+  const gap = 34;
+  function size() {
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    w = c.clientWidth; h = c.clientHeight;
+    c.width = w * dpr; c.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  size(); addEventListener('resize', size);
+  const hero = $('.hero'), spot = $('#spot');
+  hero.addEventListener('pointermove', e => {
+    const r = hero.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top;
+    spot.style.left = mx + 'px'; spot.style.top = my + 'px';
+  });
+  hero.addEventListener('pointerleave', () => { mx = my = -999; });
+  function frame() {
+    t += 0.012;
+    ctx.clearRect(0, 0, w, h);
+    for (let x = gap / 2; x < w; x += gap) {
+      for (let y = gap / 2; y < h; y += gap) {
+        const wave = (Math.sin(x * 0.012 + t) + Math.cos(y * 0.014 - t * 0.8)) * 0.5;
+        const d = Math.hypot(x - mx, y - my);
+        const near = Math.max(0, 1 - d / 180);
+        const a = 0.06 + (wave + 1) * 0.05 + near * 0.55;
+        const r = 0.9 + near * 1.6;
+        ctx.fillStyle = `rgba(255,255,255,${a})`;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill();
+      }
+    }
+    if (!reduced) requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+/* ---------- Floating cards parallax ---------- */
+const stack = $('#stack');
+addEventListener('pointermove', e => {
+  if (reduced) return;
+  const x = e.clientX / innerWidth - 0.5, y = e.clientY / innerHeight - 0.5;
+  stack.querySelectorAll('.float').forEach(f => {
+    const d = +f.dataset.depth;
+    f.style.transform = `translate(${x * d}px, ${y * d}px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg)`;
+  });
+});
+
+/* ---------- Headline word rotator ---------- */
+(function rotate() {
+  const words = [...$('#rotator').children]; let i = 0;
+  if (reduced) return;
+  setInterval(() => {
+    const cur = words[i]; i = (i + 1) % words.length; const nxt = words[i];
+    cur.classList.remove('on'); cur.classList.add('off');
+    nxt.classList.remove('off'); nxt.classList.add('on');
+    setTimeout(() => cur.classList.remove('off'), 700);
+  }, 2600);
+})();
+
+/* ---------- Reveal on scroll ---------- */
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+}), { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+/* ---------- Count-up ---------- */
+function countUp(el, to) {
+  if (reduced || to < 2) { el.textContent = to; return; }
+  const start = performance.now();
+  const step = (now) => {
+    const p = Math.min(1, (now - start) / 1200);
+    el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3)));
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+/* ---------- Language (BM / EN) ---------- */
+const DICT = {
+  ms: {
+    navShop:'Kedai', navHow:'Cara beli', status:'Online · Penghantaran automatik', h1a:'Upgrade game\u00a0anda', h1b:'dengan',
+    lead:'Roblox assets, Robux & Discord boost. Pantas, selamat dan dihantar terus ke DM Discord anda.', seeShop:'Lihat kedai',
+    stItems:'Item dalam kedai', stCats:'Kategori', stDeliv:'Penghantaran', stAuto:'Sistem auto',
+    shopSub:"Pilih item, buat pembayaran melalui Touch 'n Go dan terima terus di DM Discord anda.", ph:'Cari motor, kereta, robux…',
+    sDef:'Susunan asal', sLow:'Harga: rendah ke tinggi', sHigh:'Harga: tinggi ke rendah', sAz:'Nama A–Z',
+    gCat:'Kategori', gType:'Jenis', all:'Semua', items:'item', forQ:'untuk', reset:'Reset', view:'Lihat',
+    emptyQ:'Tiada hasil carian', emptyQd:'Cuba perkataan lain atau semak ejaan.', emptyC:'Belum ada item di sini',
+    emptyCd:'Item baharu akan ditambah tidak lama lagi. Sertai Discord kami untuk mendapat makluman awal.', clearQ:'Padam carian', clearAria:'Kosongkan carian',
+    more:'Item lain yang mungkin anda minati', buy:'Beli sekarang', m1:"Bayar guna QR Touch 'n Go", m2:'Isi username Discord dan muat naik resit', m3:'Terima item di DM Discord anda',
+    note:'Pastikan anda telah menyertai server kami dan membuka DM.', toast:'Checkout akan diaktifkan tidak lama lagi.', close:'Tutup',
+    howEye:'— Cara beli', howTitle:'Tiga langkah. Siap.',
+    s1n:'01 / Pilih', s1h:'Pilih item', s1p:'Cari dalam kategori Roblox Assets, Robux atau Discord Server Boost.',
+    s2n:'02 / Bayar', s2h:'Bayar guna TNG', s2p:"Scan QR Touch 'n Go dan simpan screenshot resit.",
+    s3n:'03 / Terima', s3h:'Terus ke DM', s3p:'Muat naik resit dan bot Discord kami akan menghantar item ke DM anda serta-merta.',
+    finA:'Sedia untuk upgrade?', finB:'Jom mula.', start:'Mula membeli',
+    copy:'© {y} StayHottt Store. Tidak berkaitan dengan Roblox Corporation atau Discord Inc.',
+    coTitle:'Checkout', fDc:'Username Discord', fDcPh:'contoh: stayhottt', fDcH:'Wajib. Anda mesti telah menyertai server kami dan membuka DM.', fDcHopt:'Pilihan untuk Robux. Isi jika anda mahu menerima notifikasi di DM (perlu menyertai server).',
+    fRb:'Username Roblox', fRbPh:'Username Roblox anda', fRbH:'Username (bukan display name). Sila semak dengan teliti sebelum menghantar.',
+    fTx:'Transaction ID (TNG)', fTxPh:'Salin dari resit TNG', fRc:'Resit pembayaran', fRcH:'Pilih gambar resit',
+    fAgree:'Saya faham bahawa hanya akaun berumur 18 tahun ke atas atau akaun ibu bapa (parent account) dibenarkan membeli Robux ini.',
+    coSend:'Hantar order', coSending:'Menghantar…', coOk:'Order diterima!', coOkD:'Pentadbir akan menyemak pembayaran dan menghantar item anda tidak lama lagi. Sila semak DM Discord anda.',
+    qrPay:'Scan & bayar', qrName:'Nama:', qrMissing:'QR belum diletak. Hubungi admin di Discord.',
+    eDc:'Sila masukkan username Discord anda.', eRb:'Sila masukkan username Roblox anda.', eTx:'Sila masukkan Transaction ID daripada resit TNG.', eRc:'Sila muat naik gambar resit.', eAg:'Sila tandakan pengesahan 18+ / akaun ibu bapa.', eNet:'Tidak dapat menghubungi server. Sila cuba lagi.',
+    wTitle:'Notis Penting', wText:'Mengikut peraturan Robux, hanya akaun berumur 18 tahun ke atas dibenarkan membeli. Anda juga boleh membeli menggunakan akaun ibu bapa (parent account).',
+    failT:'Gagal memuatkan kedai', failD:'Sila muat semula halaman atau cuba sebentar lagi.',
+    feEye:'— Aktiviti kedai', feTitle:'Order terkini', feChecking:'{n} orang sedang checkout', feProc:'{n} order sedang diproses', feDone:'Selesai', feWait:'Menunggu hantaran', feProcSt:'Memproses…', feSum:'{t} order keseluruhan · {d} hari ini', feNow:'baru sahaja', feMin:'{n} minit lalu', feHr:'{n} jam lalu', feDay:'{n} hari lalu',
+    fbBtn:'Beri feedback', fbRedirect:'Anda akan dibawa ke halaman feedback sebentar lagi.',
+    cartT:'Troli', cartAdd:'Tambah ke troli', cartIn:'Lihat troli', cartAdded:'Ditambah ke troli', cartHas:'Item ini sudah ada dalam troli', cartMax:'Troli penuh (maksimum 10 item)',
+    cartEmpty:'Troli anda kosong.', cartTotal:'Jumlah', cartCheckout:'Checkout sekarang', cartClear:'Kosongkan troli', cartN:'item', cartRemove:'Buang'
+  },
+  en: {
+    navShop:'Shop', navHow:'How to buy', status:'Online · Automatic delivery', h1a:'Upgrade your\u00a0game', h1b:'with',
+    lead:'Roblox assets, Robux & Discord boosts. Fast, safe, straight to your DMs.', seeShop:'Browse shop',
+    stItems:'Items in store', stCats:'Categories', stDeliv:'Delivery', stAuto:'Automated system',
+    shopSub:"Pick an item, pay with Touch 'n Go, and get it delivered to your Discord DMs.", ph:'Search motorcycles, cars, robux…',
+    sDef:'Default order', sLow:'Price: low to high', sHigh:'Price: high to low', sAz:'Name A–Z',
+    gCat:'Category', gType:'Type', all:'All', items:'items', forQ:'for', reset:'Reset', view:'View',
+    emptyQ:'No results found', emptyQd:'Try another keyword or check the spelling.', emptyC:'No items here yet',
+    emptyCd:'New items are coming soon. Join our Discord to be the first to know.', clearQ:'Clear search', clearAria:'Clear search',
+    more:'You might also like', buy:'Buy now', m1:"Pay with the Touch 'n Go QR", m2:'Enter your Discord username and upload the receipt', m3:'Receive the item in your Discord DMs',
+    note:'Make sure you have joined the server and opened your DMs.', toast:'Checkout will be available soon.', close:'Close',
+    howEye:'— How to buy', howTitle:'Three steps. Done.',
+    s1n:'01 / Choose', s1h:'Choose an item', s1p:'Browse Roblox Assets, Robux or Discord Server Boost.',
+    s2n:'02 / Pay', s2h:'Pay with TNG', s2p:"Scan the Touch 'n Go QR and save a screenshot of the receipt.",
+    s3n:'03 / Receive', s3h:'Straight to your DMs', s3p:'Upload the receipt and our Discord bot sends the item to your DMs instantly.',
+    finA:'Ready to upgrade?', finB:"Let's go.", start:'Start shopping',
+    copy:'© {y} StayHottt Store. Not affiliated with Roblox Corporation or Discord Inc.',
+    coTitle:'Checkout', fDc:'Discord username', fDcPh:'e.g. stayhottt', fDcH:'Required. You must have joined our server and opened your DMs.', fDcHopt:'Optional for Robux. Fill in if you want DM updates (must join our server).',
+    fRb:'Roblox username', fRbPh:'your Roblox username', fRbH:'Username (not display name). Double-check before sending.',
+    fTx:'Transaction ID (TNG)', fTxPh:'Copy from the TNG receipt', fRc:'Payment receipt', fRcH:'Choose receipt image',
+    fAgree:'I understand: only 18+ accounts can buy this Robux, or use a parent account.',
+    coSend:'Send order', coSending:'Sending…', coOk:'Order received!', coOkD:'The admin will verify your payment and deliver soon. Check your Discord DMs.',
+    qrPay:'Scan & pay', qrName:'Name:', qrMissing:'QR not set yet. Contact admin on Discord.',
+    eDc:'Enter your Discord username.', eRb:'Enter your Roblox username.', eTx:'Enter the Transaction ID from the TNG receipt.', eRc:'Upload the receipt image.', eAg:'Please tick the 18+ / parent account confirmation.', eNet:'Could not reach the server. Try again.',
+    wTitle:'Danger', wText:'Only 18+ Account is allowed to buy this robux due to robux regulations but if you have parent account you can buy it.',
+    failT:'Could not load the shop', failD:'Refresh the page or try again in a moment.',
+    feEye:'— Store activity', feTitle:'Recent orders', feChecking:'{n} checking out now', feProc:'{n} processing', feDone:'Completed', feWait:'Awaiting delivery', feProcSt:'Processing…', feSum:'{t} orders in total · {d} today', feNow:'just now', feMin:'{n} min ago', feHr:'{n} h ago', feDay:'{n} d ago',
+    fbBtn:'Leave feedback', fbRedirect:'You will be taken to the feedback page shortly.',
+    cartT:'Cart', cartAdd:'Add to cart', cartIn:'View cart', cartAdded:'Added to cart', cartHas:'This item is already in your cart', cartMax:'Cart is full (max 10 items)',
+    cartEmpty:'Your cart is empty.', cartTotal:'Total', cartCheckout:'Checkout now', cartClear:'Clear cart', cartN:'items', cartRemove:'Remove'
+  }
+};
+let lang = 'ms';
+try { const sv = localStorage.getItem('lang'); if (sv === 'en' || sv === 'ms') lang = sv; } catch (e) {}
+const T = k => DICT[lang][k] ?? DICT.ms[k] ?? k;
+const nm = o => (lang === 'en' && o?.en) || o?.name || '';
+let afterLang = () => {};
+function applyLang() {
+  document.documentElement.lang = lang === 'en' ? 'en' : 'ms';
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = T(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = T(el.dataset.i18nPh); });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', T(el.dataset.i18nAria)); });
+  $('#qClear').setAttribute('aria-label', T('clearAria'));
+  $('#copy').textContent = T('copy').replace('{y}', new Date().getFullYear());
+  document.querySelectorAll('#lang button').forEach(b => { const on = b.dataset.l === lang; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  afterLang();
+}
+document.querySelectorAll('#lang button').forEach(b => b.onclick = () => {
+  lang = b.dataset.l; try { localStorage.setItem('lang', lang); } catch (e) {}
+  applyLang();
+});
+
+/* ---------- SHOP ---------- */
+const ICON = { 'roblox-assets': 'i-cube', motor: 'i-motor', car: 'i-car', system: 'i-code', robux: 'i-robux', 'discord-boost': 'i-boost' };
+let DATA = { categories: [], items: [] };
+const state = { cat: null, sub: '', sub2: '', q: '', sort: 'high' };
+const SORT = { def: null, low: (a, b) => a.price - b.price, high: (a, b) => b.price - a.price, az: (a, b) => a.name.localeCompare(b.name) };
+
+const catOf = id => DATA.categories.find(c => c.id === id);
+const subOf = (c, id) => c?.subs.find(s => s.id === id);
+function crumb(item) {
+  const c = catOf(item.cat), s = subOf(c, item.sub), s2 = s?.subs.find(x => x.id === item.sub2);
+  return [nm(c), nm(s), nm(s2)].filter(Boolean).join(' / ');
+}
+function tagOf(item) {
+  const c = catOf(item.cat), s = subOf(c, item.sub), s2 = s?.subs.find(x => x.id === item.sub2);
+  return nm(s2) || nm(s) || nm(c) || '';
+}
+function iconFor(item) { return ICON[item.sub] || ICON[item.cat] || 'i-cube'; }
+function thumbHTML(item) {
+  return item.hasImage
+    ? `<img src="/api/image?id=${encodeURIComponent(item.id)}&v=${item.imgVer || 0}" alt="${esc(item.name)}" loading="lazy">`
+    : `<div class="ph"><svg><use href="#${iconFor(item)}"/></svg></div>`;
+}
+const rm = n => Number(n).toFixed(2);
+const inCat = id => DATA.items.filter(i => i.cat === id);
+
+function filterBtn(cls, label, count, on, icon) {
+  return `<button class="${cls}${on ? ' on' : ''}" aria-pressed="${on}">${icon ? `<svg><use href="#${icon}"/></svg>` : ''}<span>${esc(label)}</span><span class="n">${count}</span></button>`;
+}
+function fillList(el, rows, onPick) {
+  el.innerHTML = rows.map(r => filterBtn(r.cls, r.name, r.n, r.on, r.icon)).join('');
+  el.querySelectorAll('button').forEach((b, i) => b.onclick = () => onPick(rows[i].id));
+}
+
+function renderFilters() {
+  const c = catOf(state.cat);
+  fillList($('#cats'), DATA.categories.map(x => ({ id: x.id, name: nm(x), n: inCat(x.id).length, on: x.id === state.cat, cls: 'fbtn', icon: ICON[x.id] || 'i-cube' })),
+    id => { state.cat = id; state.sub = ''; state.sub2 = ''; update(); });
+
+  const subs = c?.subs || [];
+  $('#gSub').hidden = !subs.length;
+  if (subs.length) {
+    const base = inCat(c.id);
+    $('#hSub').textContent = c.id === 'roblox-assets' ? T('gType') : nm(c);
+    fillList($('#subs'), [{ id: '', name: T('all'), n: base.length, on: !state.sub, cls: 'fsub' },
+      ...subs.map(x => ({ id: x.id, name: nm(x), n: base.filter(i => i.sub === x.id).length, on: x.id === state.sub, cls: 'fsub' }))],
+      id => { state.sub = id; state.sub2 = ''; update(); });
+  }
+  const s = subOf(c, state.sub), subs2 = s?.subs || [];
+  $('#gSub2').hidden = !subs2.length;
+  if (subs2.length) {
+    const base = inCat(c.id).filter(i => i.sub === s.id);
+    $('#hSub2').textContent = nm(s);
+    fillList($('#subs2'), [{ id: '', name: T('all'), n: base.length, on: !state.sub2, cls: 'fsub' },
+      ...subs2.map(x => ({ id: x.id, name: nm(x), n: base.filter(i => i.sub2 === x.id).length, on: x.id === state.sub2, cls: 'fsub' }))],
+      id => { state.sub2 = id; update(); });
+  }
+}
+
+function update() {
+  $('#side').classList.toggle('muted', !!state.q.trim());
+  renderFilters();
+  renderGrid();
+}
+
+function resetFilters() { state.sub = ''; state.sub2 = ''; state.q = ''; $('#q').value = ''; $('#searchWrap').classList.remove('has'); update(); }
+
+function renderGrid() {
+  const q = state.q.trim().toLowerCase();
+  let list = DATA.items.filter(i =>
+    (q ? true : i.cat === state.cat) &&
+    (q || !state.sub || i.sub === state.sub) &&
+    (q || !state.sub2 || i.sub2 === state.sub2) &&
+    (!q || (i.name + ' ' + (i.desc || '') + ' ' + crumb(i)).toLowerCase().includes(q))
+  );
+  if (SORT[state.sort]) list = [...list].sort(SORT[state.sort]);
+
+  $('#robuxWarn').hidden = !(state.cat === 'robux' && !q);
+  const c = catOf(state.cat), meta = $('#meta');
+  const where = q ? `${T('forQ')} “${esc(state.q.trim())}”` : esc(crumb({ cat: state.cat, sub: state.sub, sub2: state.sub2 }));
+  meta.innerHTML = `<span><b>${list.length}</b> ${T('items')}${where ? ' · ' + where : ''}</span>` + ((q || state.sub) ? `<button type="button" id="mReset">${T('reset')}</button>` : '');
+  const r = $('#mReset'); if (r) r.onclick = resetFilters;
+
+  const g = $('#grid-items');
+  if (!list.length) {
+    g.innerHTML = `<div class="empty"><strong>${q ? T('emptyQ') : T('emptyC')}</strong>${q ? T('emptyQd') : T('emptyCd')}${q ? `<br><button type="button" class="btn btn-white btn-sm" id="eReset">${T('clearQ')}</button>` : ''}</div>`;
+    const e = $('#eReset'); if (e) e.onclick = resetFilters;
+    return;
+  }
+  g.innerHTML = list.map((i, n) => `
+    <button class="card" data-id="${esc(i.id)}" style="--d:${reduced ? 0 : Math.min(n, 12) * 45}ms">
+      <div class="thumb">${thumbHTML(i)}<span class="tag">${esc(tagOf(i))}</span></div>
+      <div class="body">
+        <h3>${esc(i.name)}</h3>
+        <span class="crumb">${esc(crumb(i))}</span>
+        <div class="row"><span class="price"><small>RM</small>${rm(i.price)}</span><span class="add">${T('view')} <svg><use href="#i-arrow"/></svg></span></div>
+      </div>
+    </button>`).join('');
+  g.querySelectorAll('.card').forEach(el => el.onclick = () => openItem(el.dataset.id));
+}
+
+const qEl = $('#q');
+qEl.addEventListener('input', e => { state.q = e.target.value; $('#searchWrap').classList.toggle('has', !!state.q); update(); });
+$('#qClear').onclick = () => { qEl.value = ''; state.q = ''; $('#searchWrap').classList.remove('has'); update(); qEl.focus(); };
+$('#sort').addEventListener('change', e => { state.sort = e.target.value; renderGrid(); });
+
+/* ---------- Modal ---------- */
+const modal = $('#modal');
+let lastFocus = null, curId = null;
+function openItem(id) {
+  const i = DATA.items.find(x => x.id === id); if (!i) return;
+  curId = id;
+  if (!modal.classList.contains('open')) lastFocus = document.activeElement;
+  $('#mThumb').innerHTML = thumbHTML(i);
+  $('#mCrumb').textContent = crumb(i);
+  $('#mTitle').textContent = i.name;
+  $('#mDesc').textContent = i.desc || '';
+  $('#mWarn').hidden = i.cat !== 'robux';
+  $('#mPrice').innerHTML = `<small>RM</small>${rm(i.price)}`;
+  let rel = DATA.items.filter(x => x.id !== i.id && x.cat === i.cat && x.sub === i.sub);
+  if (!rel.length) rel = DATA.items.filter(x => x.id !== i.id && x.cat === i.cat);
+  rel = rel.slice(0, 3);
+  $('#mMore').innerHTML = rel.length ? `<h4>${T('more')}</h4><div class="list">${rel.map(x => `
+    <button class="mini" data-id="${esc(x.id)}"><span class="mt">${thumbHTML(x)}</span><span class="tx"><span class="t">${esc(x.name)}</span><span class="p">RM ${rm(x.price)}</span></span></button>`).join('')}</div>` : '';
+  $('#mMore').querySelectorAll('.mini').forEach(b => b.onclick = () => { openItem(b.dataset.id); $('.sheet').scrollTo({ top: 0, behavior: 'smooth' }); });
+  cartBtnState();
+  modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => $('#mBuy').focus({ preventScroll: true }), 50);
+}
+function closeModal() {
+  curId = null;
+  modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+  if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+}
+modal.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeModal(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) closeModal(); });
+$('#mBuy').onclick = () => { const it = DATA.items.find(x => x.id === curId); if (!it) return; closeModal(); openCheckout([it], false); };
+
+/* ---------- Troli ---------- */
+const MAX_CART = 10, CART_KEY = 'stayhottt_cart';
+let cart = [];
+const cartItems = () => cart.map(id => DATA.items.find(x => x.id === id)).filter(Boolean);
+const cartSum = list => list.reduce((t, i) => t + Math.round(Number(i.price) * 100), 0) / 100;
+function cartSave() { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {} }
+function cartLoad() {
+  try {
+    const a = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
+    cart = Array.isArray(a) ? a.filter(id => DATA.items.some(x => x.id === id && x.active !== false)).slice(0, MAX_CART) : [];
+  } catch (e) { cart = []; }
+}
+function cartBtnState() {
+  const el = $('#mCartTxt'); if (el) el.textContent = cart.includes(curId) ? T('cartIn') : T('cartAdd');
+}
+function cartRender() {
+  if (typeof DATA === 'undefined' || !DATA) return;
+  const list = cartItems(), n = list.length, total = cartSum(list);
+  $('#cartCnt').hidden = !n; $('#cartCnt').textContent = n;
+  $('#cartBar').hidden = !n; document.body.classList.toggle('hasbar', n > 0);
+  $('#cartBarTxt').textContent = `${n} ${T('cartN')} · RM${rm(total)}`;
+  $('#cartTotal').innerHTML = `<small>RM</small>${rm(total)}`;
+  $('#cartList').innerHTML = n
+    ? list.map(i => `<div class="cl"><div class="cm"><b>${esc(i.name)}</b><span>${esc(crumb(i))}</span></div><span class="cp">RM${rm(i.price)}</span><button type="button" class="crm" data-id="${esc(i.id)}" aria-label="${esc(T('cartRemove'))}">×</button></div>`).join('')
+    : `<p class="cempty">${T('cartEmpty')}</p>`;
+  $('#cartList').querySelectorAll('.crm').forEach(b => b.onclick = () => { cart = cart.filter(x => x !== b.dataset.id); cartSave(); cartRender(); });
+  $('#cartGo').disabled = !n; $('#cartClear').hidden = !n;
+  cartBtnState();
+}
+const cartM = $('#cartM');
+function openCart() {
+  cartRender(); lastFocus = document.activeElement;
+  cartM.classList.add('open'); cartM.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
+}
+function closeCart() {
+  cartM.classList.remove('open'); cartM.setAttribute('aria-hidden', 'true'); document.body.style.overflow = '';
+}
+cartM.addEventListener('click', e => { if (e.target.closest('[data-cclose]')) closeCart(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && cartM.classList.contains('open')) closeCart(); });
+$('#cartBtn').onclick = openCart;
+$('#cartBarOpen').onclick = openCart;
+$('#cartClear').onclick = () => { cart = []; cartSave(); cartRender(); };
+const cartCheckout = () => { const list = cartItems(); if (!list.length) return; closeCart(); openCheckout(list, true); };
+$('#cartGo').onclick = cartCheckout;
+$('#cartBarGo').onclick = cartCheckout;
+$('#mCart').onclick = () => {
+  if (!curId) return;
+  if (cart.includes(curId)) { closeModal(); openCart(); return; }
+  if (cart.length >= MAX_CART) { toast(T('cartMax')); return; }
+  cart.push(curId); cartSave(); cartRender(); toast(T('cartAdded'));
+};
+
+/* ---------- Checkout ---------- */
+const co = $('#co');
+let coItems = [], coFromCart = false, coImg = '', coBusy = false;
+const coHasRobux = () => coItems.some(i => i.cat === 'robux');
+const coAllRobux = () => coItems.length > 0 && coItems.every(i => i.cat === 'robux');
+const coTotal = () => cartSum(coItems);
+const coLabel = () => coItems.length === 1 ? coItems[0].name : `${coItems.length} ${T('cartN')}`;
+function coQrText() {
+  const n = DATA.shop?.tngName;
+  const nm_ = n && n !== 'NAMA DALAM TNG' ? ` · ${T('qrName')} <b>${esc(n)}</b>` : '';
+  $('#coQrTxt').innerHTML = `${T('qrPay')} <b>RM${rm(coTotal())}</b>${nm_}`;
+}
+function openCheckout(items, fromCart) {
+  coItems = items; coFromCart = !!fromCart; coImg = ''; coBusy = false;
+  const anyR = coHasRobux(), allR = coAllRobux();
+  $('#coForm').hidden = false; $('#coOk').hidden = true;
+  $('#coItem').textContent = coLabel();
+  $('#coPrice').innerHTML = `<small>RM</small>${rm(coTotal())}`;
+  $('#coList').innerHTML = coItems.length > 1
+    ? coItems.map(i => `<div class="cl"><div class="cm"><b>${esc(i.name)}</b></div><span class="cp">RM${rm(i.price)}</span></div>`).join('')
+    : '';
+  $('#coWarn').hidden = !anyR; $('#coAgreeWrap').hidden = !anyR;
+  $('#coDc').value = ''; $('#coDcH').textContent = T(allR ? 'fDcHopt' : 'fDcH'); // Discord pilihan hanya jika semua item Robux
+  $('#coAgree').checked = false; $('#coRb').value = ''; $('#coTx').value = '';
+  $('#coFile').value = ''; $('#coFileWrap').classList.remove('has'); $('#coFileTxt').textContent = T('fRcH');
+  $('#coErr').textContent = '';
+  $('#coSend').disabled = false; $('#coSendTxt').textContent = T('coSend');
+  const qr = $('#coQr'); qr.style.display = ''; qr.onerror = () => { qr.style.display = 'none'; $('#coQrTxt').textContent = T('qrMissing'); };
+  coQrText();
+  lastFocus = document.activeElement;
+  co.classList.add('open'); co.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
+  setTimeout(() => $('#coDc').focus({ preventScroll: true }), 60);
+}
+function closeCheckout() {
+  co.classList.remove('open'); co.setAttribute('aria-hidden', 'true'); document.body.style.overflow = '';
+  if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+}
+co.addEventListener('click', e => { if (e.target.closest('[data-coclose]')) closeCheckout(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && co.classList.contains('open')) closeCheckout(); });
+
+async function shrink(file) {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, 1400 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', 0.82);
+}
+$('#coFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    coImg = await shrink(f);
+    $('#coFileTxt').textContent = f.name; $('#coFileWrap').classList.add('has');
+  } catch { coImg = ''; $('#coErr').textContent = T('eRc'); }
+});
+$('#coSend').onclick = async () => {
+  if (coBusy || !coItems.length) return;
+  const anyR = coHasRobux(), allR = coAllRobux();
+  const v = { discord: $('#coDc').value.trim(), roblox: $('#coRb').value.trim(), txn: $('#coTx').value.trim(), agree: $('#coAgree').checked };
+  const fail = k => { $('#coErr').textContent = T(k); };
+  if (!allR && !v.discord) return fail('eDc');
+  if (!v.roblox) return fail('eRb');
+  if (!coImg) return fail('eRc');
+  if (anyR && !v.agree) return fail('eAg');
+  $('#coErr').textContent = ''; coBusy = true; $('#coSend').disabled = true; $('#coSendTxt').textContent = T('coSending');
+  try {
+    const r = await fetch('/api/order', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ items: coItems.map(i => i.id), discord: v.discord, roblox: v.roblox, txn: v.txn, receipt: coImg, agree: anyR ? true : undefined }) });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok && d.ok) {
+      $('#coForm').hidden = true; $('#coOk').hidden = false;
+      if (d.message) $('#coOkDesc').textContent = d.message;
+      $('#coOkNo').textContent = d.order ? `#${d.order} · ${coLabel()}` : coLabel();
+      if (coFromCart) { cart = []; cartSave(); cartRender(); }
+      // Bawa pembeli ke halaman feedback (token sah hanya untuk order ini)
+      if (d.order && d.fb) {
+        const url = `/feedback.html?o=${encodeURIComponent(d.order)}&t=${encodeURIComponent(d.fb)}`;
+        $('#coFb').href = url; $('#coFb').hidden = false;
+        $('#coOkDesc').textContent += ' ' + T('fbRedirect');
+        setTimeout(() => { location.href = url; }, 3500);
+      }
+    } else { $('#coErr').textContent = d.message || T('eNet'); }
+  } catch { $('#coErr').textContent = T('eNet'); }
+  coBusy = false; $('#coSend').disabled = false; $('#coSendTxt').textContent = T('coSend');
+};
+
+let tt;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+
+/* ---------- ORDER FEED (data sebenar dari /api/orders) ---------- */
+let feedData = null;
+const fmt = (k, o) => T(k).replace(/\{(\w+)\}/g, (_, x) => o[x]);
+function ago(ts) {
+  const m = Math.max(0, Math.round((Date.now() - ts) / 60000));
+  if (m < 1) return T('feNow');
+  if (m < 60) return fmt('feMin', { n: m });
+  if (m < 1440) return fmt('feHr', { n: Math.round(m / 60) });
+  return fmt('feDay', { n: Math.round(m / 1440) });
+}
+function feedRow(o, proc) {
+  const names = o.items.map(i => i.n);
+  const label = names.length > 1 ? `${names[0]} +${names.length - 1}` : names[0] || '';
+  const st = proc ? `<span class="st wt">${T('feProcSt')}</span>` : o.status === 'done' ? `<span class="st ok">${T('feDone')}</span>` : `<span class="st wt">${T('feWait')}</span>`;
+  return `<div class="fo${proc ? ' proc' : ''}"><div class="av">${esc(o.who[0] || '?')}</div><div class="tx"><b>${esc(o.who)}</b><span title="${esc(names.join(', '))}">${esc(label)}</span></div><div class="rt"><span class="pr">RM${rm(o.total)}</span>${st}<span class="st">${proc ? '' : ago(o.ts)}</span></div></div>`;
+}
+function renderFeed() {
+  const d = feedData, sec = $('#feed');
+  if (!d || (!d.recent.length && !d.processing.length && !d.checking)) { sec.hidden = true; return; }
+  sec.hidden = false;
+  const pills = [];
+  if (d.checking > 0) pills.push(`<span class="pill"><i class="dot"></i>${fmt('feChecking', { n: d.checking })}</span>`);
+  if (d.processing.length) pills.push(`<span class="pill amber"><i class="dot"></i>${fmt('feProc', { n: d.processing.length })}</span>`);
+  $('#feLive').innerHTML = pills.join('');
+  $('#feList').innerHTML = d.processing.map(o => feedRow(o, true)).join('') + d.recent.map(o => feedRow(o, false)).join('');
+  $('#feSum').textContent = d.stats.total ? fmt('feSum', { t: d.stats.total, d: d.stats.today }) : '';
+}
+function loadFeed() {
+  if (document.hidden) return;
+  fetch('/api/orders').then(r => r.json()).then(d => { feedData = d; renderFeed(); }).catch(() => {});
+}
+loadFeed(); setInterval(loadFeed, 15000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) loadFeed(); });
+// Beritahu server pelawat ini sedang buka checkout (supaya "sedang checkout" itu nombor sebenar)
+setInterval(() => { if (!document.hidden && $('#co').classList.contains('open')) fetch('/api/orders', { method: 'POST' }).catch(() => {}); }, 20000);
+new MutationObserver(() => { if ($('#co').classList.contains('open')) fetch('/api/orders', { method: 'POST' }).catch(() => {}); }).observe($('#co'), { attributes: true, attributeFilter: ['class'] });
+
+/* ---------- Load data ---------- */
+fetch('/api/catalog').then(r => r.json()).then(d => {
+  DATA = d;
+  cartLoad();
+  document.querySelectorAll('.js-discord').forEach(a => a.href = d.shop.discordInvite);
+  if (d.shop.tagline) DICT.ms.lead = d.shop.tagline;
+  buildMarquee();
+  countUp($('#statItems'), d.items.length);
+  state.cat = d.categories[0]?.id;
+  afterLang = () => { renderFeed(); buildMarquee(); update(); cartRender(); if (curId) openItem(curId); if (co.classList.contains('open') && coItems.length) coQrText(); };
+  applyLang();
+}).catch(() => {
+  $('#grid-items').innerHTML = `<div class="empty"><strong>${T('failT')}</strong>${T('failD')}</div>`;
+});
+function buildMarquee() {
+  const words = [];
+  DATA.categories.forEach(c => { words.push(nm(c)); c.subs.forEach(s => { words.push(nm(s)); s.subs.forEach(x => words.push(nm(x))); }); });
+  const uniq = [...new Set(words.map(w => w.toUpperCase()))];
+  $('#marquee').innerHTML = [...uniq, ...uniq].map(w => `<span>${esc(w)}</span>`).join('');
+}
+applyLang();
+</script>
+</body>
+</html>

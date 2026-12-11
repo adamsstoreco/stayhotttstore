@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Feedback · StayHottt Store</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--black:#0a0a0a;--g800:#262626;--g600:#525252;--g500:#737373;--g400:#a3a3a3;--g300:#d4d4d4;--white:#fff;--line:rgba(255,255,255,.1);--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:15px/1.55 'Geist',system-ui,sans-serif;background:var(--black);color:var(--white);min-height:100svh;display:grid;place-items:center;padding:20px;-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1px);background-size:30px 30px}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.card{width:min(480px,100%);border:1px solid var(--line);border-radius:24px;background:rgba(17,17,17,.92);padding:32px;animation:pop .6s var(--ease)}
+@keyframes pop{from{opacity:0;transform:translateY(16px)}}
+.mono{font:500 11.5px 'Geist Mono',ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--g500)}
+h1{font-size:28px;letter-spacing:-.03em;margin:8px 0 6px}
+p.sub{color:var(--g400);font-size:14.5px;margin-bottom:22px}
+.stars{display:flex;gap:6px;margin-bottom:18px}
+.stars button{font-size:38px;line-height:1;color:var(--g600);transition:transform .15s var(--ease),color .15s}
+.stars button:hover{transform:scale(1.12)}
+.stars button.on{color:#facc15}
+textarea{width:100%;min-height:120px;resize:vertical;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:15px}
+textarea:focus{outline:0;border-color:var(--white)}
+.hint{color:var(--g500);font-size:12.5px;margin:8px 0 18px;display:flex;justify-content:space-between;gap:10px}
+.btn{width:100%;height:48px;border-radius:999px;background:var(--white);color:var(--black);font-weight:600;transition:transform .2s var(--ease),opacity .2s}
+.btn:active{transform:scale(.98)}.btn:disabled{opacity:.5;cursor:wait}
+.err{color:#f87171;font-size:13.5px;min-height:1.3em;margin-bottom:10px}
+.skip{display:block;text-align:center;margin-top:14px;color:var(--g500);font-size:13px;text-decoration:underline}
+.skip:hover{color:var(--white)}
+.done{text-align:center;padding:10px 0}
+.done .tick{font-size:46px;margin-bottom:6px}
+.lang{position:fixed;top:14px;right:14px;display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.lang button{padding:6px 12px;font-size:12px;color:var(--g400)}.lang button.on{background:var(--white);color:var(--black)}
+</style>
+</head>
+<body>
+<div class="lang" id="lang"><button data-l="ms">BM</button><button data-l="en">EN</button></div>
+
+<main class="card">
+  <form id="form">
+    <span class="mono" id="orderTag"></span>
+    <h1 data-i18n="title">Bagaimana pengalaman anda?</h1>
+    <p class="sub" data-i18n="sub">Penilaian anda membantu kami menambah baik perkhidmatan. Ia hanya mengambil masa seminit.</p>
+    <div class="stars" id="stars" role="radiogroup" aria-label="Rating"></div>
+    <textarea id="msg" maxlength="500" data-i18n-ph="ph" placeholder="Kongsikan pengalaman anda (pilihan)"></textarea>
+    <div class="hint"><span data-i18n="enter">Tekan Enter untuk hantar · Shift+Enter untuk baris baharu</span><span id="cnt">0/500</span></div>
+    <div class="err" id="err" role="alert"></div>
+    <button class="btn" id="send" type="submit"><span data-i18n="send">Hantar feedback</span></button>
+    <a class="skip" href="/" data-i18n="skip">Langkau dan kembali ke kedai</a>
+  </form>
+  <div class="done" id="done" hidden>
+    <div class="tick">✓</div>
+    <h1 data-i18n="thanks">Terima kasih!</h1>
+    <p class="sub" data-i18n="thanksD">Feedback anda telah dihantar kepada pasukan kami.</p>
+    <a class="btn" href="/" style="display:grid;place-items:center;text-decoration:none"><span data-i18n="back">Kembali ke kedai</span></a>
+  </div>
+</main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const DICT = {
+  ms: { title:'Bagaimana pengalaman anda?', sub:'Penilaian anda membantu kami menambah baik perkhidmatan. Ia hanya mengambil masa seminit.', ph:'Kongsikan pengalaman anda (pilihan)', enter:'Tekan Enter untuk hantar · Shift+Enter untuk baris baharu', send:'Hantar feedback', sending:'Menghantar…', skip:'Langkau dan kembali ke kedai', thanks:'Terima kasih!', thanksD:'Feedback anda telah dihantar kepada pasukan kami.', back:'Kembali ke kedai', order:'Order', eStar:'Sila pilih penilaian bintang.', eBad:'Pautan feedback tidak sah. Sila buat order untuk memberi feedback.', eNet:'Tidak dapat menghubungi server. Sila cuba lagi.' },
+  en: { title:'How was your experience?', sub:'Your rating helps us improve our service. It only takes a minute.', ph:'Share your experience (optional)', enter:'Press Enter to send · Shift+Enter for a new line', send:'Send feedback', sending:'Sending…', skip:'Skip and return to the store', thanks:'Thank you!', thanksD:'Your feedback has been sent to our team.', back:'Back to the store', order:'Order', eStar:'Please choose a star rating.', eBad:'Invalid feedback link. Place an order to leave feedback.', eNet:'Could not reach the server. Please try again.' }
+};
+let lang = 'ms';
+try { const sv = localStorage.getItem('lang'); if (sv === 'en' || sv === 'ms') lang = sv; } catch (e) {}
+const T = (k) => DICT[lang][k];
+const q = new URLSearchParams(location.search);
+const order = q.get('o'), token = q.get('t');
+let rating = 0, busy = false, sent = false;
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = T(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach((el) => { el.placeholder = T(el.dataset.i18nPh); });
+  document.querySelectorAll('#lang button').forEach((b) => b.classList.toggle('on', b.dataset.l === lang));
+  if (order) $('#orderTag').textContent = `${T('order')} #${order}`;
+  $('#send span').textContent = T(busy ? 'sending' : 'send');
+}
+document.querySelectorAll('#lang button').forEach((b) => b.onclick = () => { lang = b.dataset.l; try { localStorage.setItem('lang', lang); } catch (e) {} applyLang(); });
+
+$('#stars').innerHTML = [1, 2, 3, 4, 5].map((n) => `<button type="button" data-n="${n}" aria-label="${n}">★</button>`).join('');
+function paint(n) { document.querySelectorAll('#stars button').forEach((b) => b.classList.toggle('on', +b.dataset.n <= n)); }
+document.querySelectorAll('#stars button').forEach((b) => {
+  b.onclick = () => { rating = +b.dataset.n; paint(rating); $('#err').textContent = ''; $('#msg').focus(); };
+  b.onmouseenter = () => paint(+b.dataset.n);
+  b.onmouseleave = () => paint(rating);
+});
+$('#msg').oninput = () => { $('#cnt').textContent = `${$('#msg').value.length}/500`; };
+// Enter = hantar, Shift+Enter = baris baharu
+$('#msg').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#form').requestSubmit(); } };
+
+$('#form').onsubmit = async (e) => {
+  e.preventDefault();
+  if (busy || sent) return;
+  if (!order || !token) { $('#err').textContent = T('eBad'); return; }
+  if (!rating) { $('#err').textContent = T('eStar'); return; }
+  busy = true; $('#send').disabled = true; applyLang(); $('#err').textContent = '';
+  try {
+    const r = await fetch('/api/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order, token, rating, message: $('#msg').value }) });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok && d.ok) {
+      sent = true; $('#form').hidden = true; $('#done').hidden = false;
+      setTimeout(() => { location.href = '/'; }, 4000);
+    } else { $('#err').textContent = d.message || T('eNet'); }
+  } catch { $('#err').textContent = T('eNet'); }
+  busy = false; $('#send').disabled = false; applyLang();
+};
+
+if (!order || !token) $('#err').textContent = T('eBad');
+applyLang();
+</script>
+</body>
+</html>
