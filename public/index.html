@@ -268,6 +268,7 @@ footer .container{display:flex;justify-content:space-between;gap:16px;flex-wrap:
 .co .file.has{border-style:solid;color:var(--white)}
 .co .agree{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:13.5px;color:var(--g300);cursor:pointer}
 .co .agree input{margin-top:3px;width:18px;height:18px;flex:none;accent-color:#fff}
+.co [hidden]{display:none !important}
 .co .err{margin-top:14px;color:#fca5a5;font-size:14px;min-height:0}
 .co .err:empty{display:none}
 .co .btn{width:100%;justify-content:center;height:52px;margin-top:18px}
@@ -500,7 +501,7 @@ footer .container{display:flex;justify-content:space-between;gap:16px;flex-wrap:
         <input type="text" id="coDc" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" data-i18n-ph="fDcPh" placeholder="contoh: stayhottt">
         <small id="coDcH" data-i18n="fDcH">Anda mesti telah menyertai server kami dan membuka DM.</small></label>
 
-      <label class="fld" id="coRbWrap" hidden><span data-i18n="fRb">Username Roblox</span>
+      <label class="fld" id="coRbWrap"><span data-i18n="fRb">Username Roblox</span>
         <input type="text" id="coRb" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20" data-i18n-ph="fRbPh" placeholder="Username Roblox anda">
         <small data-i18n="fRbH">Username (bukan display name). Sila semak dengan teliti sebelum menghantar.</small></label>
 
@@ -848,7 +849,7 @@ function openCheckout(item) {
   $('#coForm').hidden = false; $('#coOk').hidden = true;
   $('#coItem').textContent = item.name;
   $('#coPrice').innerHTML = `<small>RM</small>${rm(item.price)}`;
-  $('#coWarn').hidden = !robux; $('#coRbWrap').hidden = !robux; $('#coAgreeWrap').hidden = !robux;
+  $('#coWarn').hidden = !robux; $('#coAgreeWrap').hidden = !robux;
   $('#coDc').value = ''; $('#coDcH').textContent = T(robux ? 'fDcHopt' : 'fDcH'); // Discord pilihan untuk Robux
   $('#coAgree').checked = false; $('#coRb').value = ''; $('#coTx').value = '';
   $('#coFile').value = ''; $('#coFileWrap').classList.remove('has'); $('#coFileTxt').textContent = T('fRcH');
@@ -887,13 +888,13 @@ $('#coSend').onclick = async () => {
   const v = { discord: $('#coDc').value.trim(), roblox: $('#coRb').value.trim(), txn: $('#coTx').value.trim(), agree: $('#coAgree').checked };
   const fail = k => { $('#coErr').textContent = T(k); };
   if (!robux && !v.discord) return fail('eDc');
-  if (robux && !v.roblox) return fail('eRb');
+  if (!v.roblox) return fail('eRb');
   if (!coImg) return fail('eRc');
   if (robux && !v.agree) return fail('eAg');
   $('#coErr').textContent = ''; coBusy = true; $('#coSend').disabled = true; $('#coSendTxt').textContent = T('coSending');
   try {
     const r = await fetch('/api/order', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ item: coItem.id, discord: v.discord, roblox: robux ? v.roblox : undefined, txn: v.txn, receipt: coImg, agree: robux ? true : undefined }) });
+      body: JSON.stringify({ item: coItem.id, discord: v.discord, roblox: v.roblox, txn: v.txn, receipt: coImg, agree: robux ? true : undefined }) });
     const d = await r.json().catch(() => ({}));
     if (r.ok && d.ok) {
       $('#coForm').hidden = true; $('#coOk').hidden = false;
