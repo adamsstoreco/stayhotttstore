@@ -278,6 +278,31 @@ footer .container{display:flex;justify-content:space-between;gap:16px;flex-wrap:
 .co .ok p{color:var(--g400);margin:10px 0 0}
 .toast{position:fixed;left:50%;bottom:24px;z-index:200;background:var(--white);color:var(--black);font-weight:500;padding:13px 20px;border-radius:999px;font-size:14px;transform:translate(-50%,calc(100% + 40px));visibility:hidden;transition:transform .5s var(--ease),visibility .5s;max-width:calc(100% - 32px);box-shadow:0 10px 40px rgba(0,0,0,.5)}
 .toast.show{transform:translate(-50%,0);visibility:visible}
+/* ---- Troli ---- */
+.cartbtn{border:1px solid currentColor;opacity:.9;position:relative}
+.cartbtn:hover{opacity:1}
+.cartbtn .cnt{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--white);color:var(--black);font-size:12px;font-weight:700;display:grid;place-items:center;line-height:1}
+.cartbtn .cnt[hidden],.cartbar[hidden]{display:none!important}
+.sheet .btn.cartadd{height:50px;font-size:15px;margin-top:10px;background:transparent;color:var(--white);border:1px solid rgba(255,255,255,.28)}
+.sheet .btn.cartadd:hover{border-color:rgba(255,255,255,.6)}
+.cartbar{position:fixed;left:50%;bottom:16px;z-index:90;width:min(560px,calc(100% - 24px));transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:20px;background:var(--white);color:var(--black);box-shadow:0 18px 50px rgba(0,0,0,.55);animation:barUp .4s var(--ease)}
+@keyframes barUp{from{opacity:0;transform:translate(-50%,24px)}to{opacity:1;transform:translate(-50%,0)}}
+.cartbar .cb-info{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left;font-weight:600;font-size:14.5px;color:var(--black)}
+.cartbar .cb-info span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cartbar .cb-go{flex:none;height:44px;padding:0 18px;border-radius:14px;background:var(--black);color:var(--white);font-weight:600;font-size:14px}
+body.hasbar{padding-bottom:92px}
+body.hasbar .toast{bottom:92px}
+.co .cl{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.co .cl .cm{flex:1;min-width:0;display:flex;flex-direction:column}
+.co .cl .cm b{font-weight:600;color:var(--white);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.co .cl .cm span{font-size:12.5px;color:var(--g500);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.co .cl .cp{flex:none;font-weight:600;font-variant-numeric:tabular-nums;color:var(--g200)}
+.co .cl .crm{flex:none;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.08);color:var(--g300);font-size:18px;line-height:1;display:grid;place-items:center}
+.co .cl .crm:hover{background:rgba(255,255,255,.16);color:var(--white)}
+.co #cartList,.co #coList{margin-top:12px}
+.co .cempty{color:var(--g500);text-align:center;padding:26px 0;margin:0}
+.co .cartclear{display:block;margin:12px auto 0;color:var(--g500);font-size:13.5px;text-decoration:underline}
+.co .cartclear:hover{color:var(--white)}
 
 .reveal{opacity:0;transform:translateY(28px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
 .reveal.in{opacity:1;transform:none}
@@ -365,6 +390,7 @@ footer .container{display:flex;justify-content:space-between;gap:16px;flex-wrap:
       <a href="https://discord.gg/smHNrTMqey" class="js-discord" target="_blank" rel="noopener">Discord</a>
     </div>
     <div class="lang" id="lang" role="group" aria-label="Bahasa / Language"><button type="button" data-l="ms">BM</button><button type="button" data-l="en">EN</button></div>
+    <button type="button" class="btn btn-sm cartbtn" id="cartBtn" aria-label="Troli"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L21.5 7H6"/></svg><span data-i18n="cartT">Troli</span><span class="cnt" id="cartCnt" hidden>0</span></button>
     <a href="/admin.html" class="btn btn-sm admin">Admin</a>
   </div>
 </nav>
@@ -482,6 +508,7 @@ footer .container{display:flex;justify-content:space-between;gap:16px;flex-wrap:
         <li data-i18n="m3">Terima item di DM Discord anda</li>
       </ol>
       <button class="btn btn-white" id="mBuy"><span data-i18n="buy">Beli sekarang</span> <svg><use href="#i-arrow"/></svg></button>
+      <button class="btn cartadd" id="mCart" type="button"><span id="mCartTxt">Tambah ke troli</span></button>
       <p class="note" data-i18n="note">Pastikan anda telah menyertai server kami dan membuka DM.</p>
     </div>
     <div class="more" id="mMore"></div>
@@ -495,6 +522,7 @@ footer .container{display:flex;justify-content:space-between;gap:16px;flex-wrap:
     <div id="coForm">
       <h3 id="coTitle" data-i18n="coTitle">Checkout</h3>
       <div class="sum"><b id="coItem"></b><span class="price" id="coPrice"></span></div>
+      <div id="coList"></div>
       <div class="warn sm" id="coWarn" hidden style="margin-top:14px"><svg><use href="#i-warn"/></svg><div><strong data-i18n="wTitle">Notis Penting</strong><p data-i18n="wText"></p></div></div>
 
       <label class="fld"><span data-i18n="fDc">Username Discord</span>
@@ -528,6 +556,23 @@ footer .container{display:flex;justify-content:space-between;gap:16px;flex-wrap:
       <button class="btn btn-white" type="button" data-coclose style="margin-top:22px"><span data-i18n="close">Tutup</span></button>
     </div>
   </div>
+</div>
+
+<div class="modal" id="cartM" aria-hidden="true">
+  <div class="bg" data-cclose></div>
+  <div class="sheet co" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+    <button class="close" data-cclose aria-label="Close" data-i18n-aria="close"><svg><use href="#i-x"/></svg></button>
+    <h3 id="cartTitle" data-i18n="cartT">Troli</h3>
+    <div id="cartList"></div>
+    <div class="sum"><b data-i18n="cartTotal">Jumlah</b><span class="price" id="cartTotal"></span></div>
+    <button class="btn btn-white" id="cartGo" type="button"><span data-i18n="cartCheckout">Checkout sekarang</span></button>
+    <button class="cartclear" id="cartClear" type="button" data-i18n="cartClear">Kosongkan troli</button>
+  </div>
+</div>
+
+<div class="cartbar" id="cartBar" hidden>
+  <button type="button" class="cb-info" id="cartBarOpen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L21.5 7H6"/></svg><span id="cartBarTxt"></span></button>
+  <button type="button" class="cb-go" id="cartBarGo" data-i18n="cartCheckout">Checkout sekarang</button>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -647,7 +692,9 @@ const DICT = {
     qrPay:'Scan & bayar', qrName:'Nama:', qrMissing:'QR belum diletak. Hubungi admin di Discord.',
     eDc:'Sila masukkan username Discord anda.', eRb:'Sila masukkan username Roblox anda.', eTx:'Sila masukkan Transaction ID daripada resit TNG.', eRc:'Sila muat naik gambar resit.', eAg:'Sila tandakan pengesahan 18+ / akaun ibu bapa.', eNet:'Tidak dapat menghubungi server. Sila cuba lagi.',
     wTitle:'Notis Penting', wText:'Mengikut peraturan Robux, hanya akaun berumur 18 tahun ke atas dibenarkan membeli. Anda juga boleh membeli menggunakan akaun ibu bapa (parent account).',
-    failT:'Gagal memuatkan kedai', failD:'Sila muat semula halaman atau cuba sebentar lagi.'
+    failT:'Gagal memuatkan kedai', failD:'Sila muat semula halaman atau cuba sebentar lagi.',
+    cartT:'Troli', cartAdd:'Tambah ke troli', cartIn:'Lihat troli', cartAdded:'Ditambah ke troli', cartHas:'Item ini sudah ada dalam troli', cartMax:'Troli penuh (maksimum 10 item)',
+    cartEmpty:'Troli anda kosong.', cartTotal:'Jumlah', cartCheckout:'Checkout sekarang', cartClear:'Kosongkan troli', cartN:'item', cartRemove:'Buang'
   },
   en: {
     navShop:'Shop', navHow:'How to buy', status:'Online · Automatic delivery', h1a:'Upgrade your\u00a0game', h1b:'with',
@@ -674,7 +721,9 @@ const DICT = {
     qrPay:'Scan & pay', qrName:'Name:', qrMissing:'QR not set yet. Contact admin on Discord.',
     eDc:'Enter your Discord username.', eRb:'Enter your Roblox username.', eTx:'Enter the Transaction ID from the TNG receipt.', eRc:'Upload the receipt image.', eAg:'Please tick the 18+ / parent account confirmation.', eNet:'Could not reach the server. Try again.',
     wTitle:'Danger', wText:'Only 18+ Account is allowed to buy this robux due to robux regulations but if you have parent account you can buy it.',
-    failT:'Could not load the shop', failD:'Refresh the page or try again in a moment.'
+    failT:'Could not load the shop', failD:'Refresh the page or try again in a moment.',
+    cartT:'Cart', cartAdd:'Add to cart', cartIn:'View cart', cartAdded:'Added to cart', cartHas:'This item is already in your cart', cartMax:'Cart is full (max 10 items)',
+    cartEmpty:'Your cart is empty.', cartTotal:'Total', cartCheckout:'Checkout now', cartClear:'Clear cart', cartN:'items', cartRemove:'Remove'
   }
 };
 let lang = 'ms';
@@ -821,6 +870,7 @@ function openItem(id) {
   $('#mMore').innerHTML = rel.length ? `<h4>${T('more')}</h4><div class="list">${rel.map(x => `
     <button class="mini" data-id="${esc(x.id)}"><span class="mt">${thumbHTML(x)}</span><span class="tx"><span class="t">${esc(x.name)}</span><span class="p">RM ${rm(x.price)}</span></span></button>`).join('')}</div>` : '';
   $('#mMore').querySelectorAll('.mini').forEach(b => b.onclick = () => { openItem(b.dataset.id); $('.sheet').scrollTo({ top: 0, behavior: 'smooth' }); });
+  cartBtnState();
   modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
   setTimeout(() => $('#mBuy').focus({ preventScroll: true }), 50);
@@ -833,24 +883,83 @@ function closeModal() {
 }
 modal.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeModal(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) closeModal(); });
-$('#mBuy').onclick = () => { const it = DATA.items.find(x => x.id === curId); if (!it) return; closeModal(); openCheckout(it); };
+$('#mBuy').onclick = () => { const it = DATA.items.find(x => x.id === curId); if (!it) return; closeModal(); openCheckout([it], false); };
+
+/* ---------- Troli ---------- */
+const MAX_CART = 10, CART_KEY = 'stayhottt_cart';
+let cart = [];
+const cartItems = () => cart.map(id => DATA.items.find(x => x.id === id)).filter(Boolean);
+const cartSum = list => list.reduce((t, i) => t + Math.round(Number(i.price) * 100), 0) / 100;
+function cartSave() { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {} }
+function cartLoad() {
+  try {
+    const a = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
+    cart = Array.isArray(a) ? a.filter(id => DATA.items.some(x => x.id === id && x.active !== false)).slice(0, MAX_CART) : [];
+  } catch (e) { cart = []; }
+}
+function cartBtnState() {
+  const el = $('#mCartTxt'); if (el) el.textContent = cart.includes(curId) ? T('cartIn') : T('cartAdd');
+}
+function cartRender() {
+  if (typeof DATA === 'undefined' || !DATA) return;
+  const list = cartItems(), n = list.length, total = cartSum(list);
+  $('#cartCnt').hidden = !n; $('#cartCnt').textContent = n;
+  $('#cartBar').hidden = !n; document.body.classList.toggle('hasbar', n > 0);
+  $('#cartBarTxt').textContent = `${n} ${T('cartN')} · RM${rm(total)}`;
+  $('#cartTotal').innerHTML = `<small>RM</small>${rm(total)}`;
+  $('#cartList').innerHTML = n
+    ? list.map(i => `<div class="cl"><div class="cm"><b>${esc(i.name)}</b><span>${esc(crumb(i))}</span></div><span class="cp">RM${rm(i.price)}</span><button type="button" class="crm" data-id="${esc(i.id)}" aria-label="${esc(T('cartRemove'))}">×</button></div>`).join('')
+    : `<p class="cempty">${T('cartEmpty')}</p>`;
+  $('#cartList').querySelectorAll('.crm').forEach(b => b.onclick = () => { cart = cart.filter(x => x !== b.dataset.id); cartSave(); cartRender(); });
+  $('#cartGo').disabled = !n; $('#cartClear').hidden = !n;
+  cartBtnState();
+}
+const cartM = $('#cartM');
+function openCart() {
+  cartRender(); lastFocus = document.activeElement;
+  cartM.classList.add('open'); cartM.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
+}
+function closeCart() {
+  cartM.classList.remove('open'); cartM.setAttribute('aria-hidden', 'true'); document.body.style.overflow = '';
+}
+cartM.addEventListener('click', e => { if (e.target.closest('[data-cclose]')) closeCart(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && cartM.classList.contains('open')) closeCart(); });
+$('#cartBtn').onclick = openCart;
+$('#cartBarOpen').onclick = openCart;
+$('#cartClear').onclick = () => { cart = []; cartSave(); cartRender(); };
+const cartCheckout = () => { const list = cartItems(); if (!list.length) return; closeCart(); openCheckout(list, true); };
+$('#cartGo').onclick = cartCheckout;
+$('#cartBarGo').onclick = cartCheckout;
+$('#mCart').onclick = () => {
+  if (!curId) return;
+  if (cart.includes(curId)) { closeModal(); openCart(); return; }
+  if (cart.length >= MAX_CART) { toast(T('cartMax')); return; }
+  cart.push(curId); cartSave(); cartRender(); toast(T('cartAdded'));
+};
 
 /* ---------- Checkout ---------- */
 const co = $('#co');
-let coItem = null, coImg = '', coBusy = false;
+let coItems = [], coFromCart = false, coImg = '', coBusy = false;
+const coHasRobux = () => coItems.some(i => i.cat === 'robux');
+const coAllRobux = () => coItems.length > 0 && coItems.every(i => i.cat === 'robux');
+const coTotal = () => cartSum(coItems);
+const coLabel = () => coItems.length === 1 ? coItems[0].name : `${coItems.length} ${T('cartN')}`;
 function coQrText() {
   const n = DATA.shop?.tngName;
   const nm_ = n && n !== 'NAMA DALAM TNG' ? ` · ${T('qrName')} <b>${esc(n)}</b>` : '';
-  $('#coQrTxt').innerHTML = `${T('qrPay')} <b>RM${rm(coItem?.price || 0)}</b>${nm_}`;
+  $('#coQrTxt').innerHTML = `${T('qrPay')} <b>RM${rm(coTotal())}</b>${nm_}`;
 }
-function openCheckout(item) {
-  coItem = item; coImg = ''; coBusy = false;
-  const robux = item.cat === 'robux';
+function openCheckout(items, fromCart) {
+  coItems = items; coFromCart = !!fromCart; coImg = ''; coBusy = false;
+  const anyR = coHasRobux(), allR = coAllRobux();
   $('#coForm').hidden = false; $('#coOk').hidden = true;
-  $('#coItem').textContent = item.name;
-  $('#coPrice').innerHTML = `<small>RM</small>${rm(item.price)}`;
-  $('#coWarn').hidden = !robux; $('#coAgreeWrap').hidden = !robux;
-  $('#coDc').value = ''; $('#coDcH').textContent = T(robux ? 'fDcHopt' : 'fDcH'); // Discord pilihan untuk Robux
+  $('#coItem').textContent = coLabel();
+  $('#coPrice').innerHTML = `<small>RM</small>${rm(coTotal())}`;
+  $('#coList').innerHTML = coItems.length > 1
+    ? coItems.map(i => `<div class="cl"><div class="cm"><b>${esc(i.name)}</b></div><span class="cp">RM${rm(i.price)}</span></div>`).join('')
+    : '';
+  $('#coWarn').hidden = !anyR; $('#coAgreeWrap').hidden = !anyR;
+  $('#coDc').value = ''; $('#coDcH').textContent = T(allR ? 'fDcHopt' : 'fDcH'); // Discord pilihan hanya jika semua item Robux
   $('#coAgree').checked = false; $('#coRb').value = ''; $('#coTx').value = '';
   $('#coFile').value = ''; $('#coFileWrap').classList.remove('has'); $('#coFileTxt').textContent = T('fRcH');
   $('#coErr').textContent = '';
@@ -883,23 +992,24 @@ $('#coFile').addEventListener('change', async e => {
   } catch { coImg = ''; $('#coErr').textContent = T('eRc'); }
 });
 $('#coSend').onclick = async () => {
-  if (coBusy || !coItem) return;
-  const robux = coItem.cat === 'robux';
+  if (coBusy || !coItems.length) return;
+  const anyR = coHasRobux(), allR = coAllRobux();
   const v = { discord: $('#coDc').value.trim(), roblox: $('#coRb').value.trim(), txn: $('#coTx').value.trim(), agree: $('#coAgree').checked };
   const fail = k => { $('#coErr').textContent = T(k); };
-  if (!robux && !v.discord) return fail('eDc');
+  if (!allR && !v.discord) return fail('eDc');
   if (!v.roblox) return fail('eRb');
   if (!coImg) return fail('eRc');
-  if (robux && !v.agree) return fail('eAg');
+  if (anyR && !v.agree) return fail('eAg');
   $('#coErr').textContent = ''; coBusy = true; $('#coSend').disabled = true; $('#coSendTxt').textContent = T('coSending');
   try {
     const r = await fetch('/api/order', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ item: coItem.id, discord: v.discord, roblox: v.roblox, txn: v.txn, receipt: coImg, agree: robux ? true : undefined }) });
+      body: JSON.stringify({ items: coItems.map(i => i.id), discord: v.discord, roblox: v.roblox, txn: v.txn, receipt: coImg, agree: anyR ? true : undefined }) });
     const d = await r.json().catch(() => ({}));
     if (r.ok && d.ok) {
       $('#coForm').hidden = true; $('#coOk').hidden = false;
       if (d.message) $('#coOkDesc').textContent = d.message;
-      $('#coOkNo').textContent = d.order ? `#${d.order} · ${coItem.name}` : coItem.name;
+      $('#coOkNo').textContent = d.order ? `#${d.order} · ${coLabel()}` : coLabel();
+      if (coFromCart) { cart = []; cartSave(); cartRender(); }
     } else { $('#coErr').textContent = d.message || T('eNet'); }
   } catch { $('#coErr').textContent = T('eNet'); }
   coBusy = false; $('#coSend').disabled = false; $('#coSendTxt').textContent = T('coSend');
@@ -914,12 +1024,13 @@ function toast(msg) {
 /* ---------- Load data ---------- */
 fetch('/api/catalog').then(r => r.json()).then(d => {
   DATA = d;
+  cartLoad();
   document.querySelectorAll('.js-discord').forEach(a => a.href = d.shop.discordInvite);
   if (d.shop.tagline) DICT.ms.lead = d.shop.tagline;
   buildMarquee();
   countUp($('#statItems'), d.items.length);
   state.cat = d.categories[0]?.id;
-  afterLang = () => { buildMarquee(); update(); if (curId) openItem(curId); if (co.classList.contains('open') && coItem) coQrText(); };
+  afterLang = () => { buildMarquee(); update(); cartRender(); if (curId) openItem(curId); if (co.classList.contains('open') && coItems.length) coQrText(); };
   applyLang();
 }).catch(() => {
   $('#grid-items').innerHTML = `<div class="empty"><strong>${T('failT')}</strong>${T('failD')}</div>`;
