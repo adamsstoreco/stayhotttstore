@@ -125,7 +125,13 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ink);box-sh
           <div class="drop" id="drop">Tekan untuk pilih gambar</div>
           <input type="file" id="file" accept="image/*" hidden>
         </div>
+        <div>
+          <label>Fail item (.rbxm) — dihantar automatik ke DM pembeli</label>
+          <div class="drop" id="rbxmDrop">Tekan untuk pilih fail .rbxm</div>
+          <input type="file" id="rbxm" accept=".rbxm,.rbxmx,.rbxl,.rbxlx" hidden>
+        </div>
         <label class="toggle"><input type="checkbox" id="active" checked> Papar di kedai</label>
+        <label class="toggle"><input type="checkbox" id="announce" checked> Umumkan di #new-release (item baharu)</label>
         <div class="actions">
           <button class="btn btn-black" id="saveBtn">Simpan item</button>
           <button type="button" class="btn btn-line hide" id="cancelBtn">Batal</button>
@@ -150,7 +156,7 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let PW = '';
 try { PW = sessionStorage.getItem('adminpw') || ''; } catch {}
-let CATS = [], ITEMS = [], editing = null, newImage, filter = 'all';
+let CATS = [], ITEMS = [], editing = null, newImage, newRbxm = null, removeRbxm = false, filter = 'all';
 
 async function api(action, extra = {}) {
   const r = await fetch('/api/admin', {
@@ -240,11 +246,39 @@ $('#file').onchange = async (e) => {
   e.target.value = '';
 };
 
+/* ---------- Fail .rbxm ---------- */
+const kb = (n) => n > 1048576 ? (n / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(n / 1024)) + 'KB';
+function showRbxm() {
+  const cur = newRbxm ? { name: newRbxm.name, size: newRbxm.size, pending: true }
+    : (!removeRbxm && editing?.fileName) ? { name: editing.fileName, size: editing.fileSize } : null;
+  $('#rbxmDrop').innerHTML = cur
+    ? `📦 ${esc(cur.name)} <span class="mono">(${kb(cur.size || 0)}${cur.pending ? ', belum disimpan' : ''})</span> <span class="rm" id="rmRbxm">Buang</span>`
+    : 'Tekan untuk pilih fail .rbxm';
+}
+$('#rbxmDrop').onclick = (e) => {
+  if (e.target.id === 'rmRbxm') { e.stopPropagation(); if (newRbxm) newRbxm = null; else removeRbxm = true; showRbxm(); return; }
+  $('#rbxm').click();
+};
+$('#rbxm').onchange = (e) => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  if (!/\.(rbxm|rbxmx|rbxl|rbxlx)$/i.test(f.name)) return toast('Hanya fail .rbxm / .rbxmx / .rbxl / .rbxlx.', true);
+  if (f.size > 4 * 1024 * 1024) return toast('Fail terlalu besar (maksimum 4MB).', true);
+  newRbxm = f; removeRbxm = false; showRbxm();
+};
+async function uploadRbxm(id) {
+  const r = await fetch('/api/upload', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/octet-stream', 'x-admin-password': PW, 'x-item-id': id, 'x-file-name': encodeURIComponent(newRbxm.name) },
+    body: newRbxm,
+  });
+  return r.json().catch(() => ({ ok: false, message: 'Upload gagal (fail mungkin terlalu besar).' }));
+}
+
 /* ---------- Save ---------- */
 function resetForm() {
-  editing = null; newImage = undefined;
-  $('#itemForm').reset(); $('#active').checked = true;
-  fillCats(); showImage('');
+  editing = null; newImage = undefined; newRbxm = null; removeRbxm = false;
+  $('#itemForm').reset(); $('#active').checked = true; $('#announce').checked = true;
+  fillCats(); showImage(''); showRbxm();
   $('#formTitle').textContent = 'Tambah item';
   $('#formSub').textContent = 'Isi, tekan simpan, terus keluar di kedai.';
   $('#saveBtn').textContent = 'Simpan item';
@@ -263,18 +297,29 @@ $('#itemForm').onsubmit = async (e) => {
     active: $('#active').checked,
   };
   if (newImage !== undefined) item.image = newImage;
+  if (removeRbxm && !newRbxm) item.removeFile = true;
   $('#saveBtn').disabled = true; $('#saveBtn').textContent = 'Menyimpan…';
-  const d = await api('save', { item });
+  const d = await api('save', { item, announce: $('#announce').checked });
+  if (d.ok && newRbxm) {
+    $('#saveBtn').textContent = 'Memuat naik fail…';
+    const u = await uploadRbxm(d.item.id);
+    if (!u.ok) {
+      $('#saveBtn').disabled = false; $('#saveBtn').textContent = 'Kemas kini';
+      editing = u.item || d.item; reload();
+      return toast('Item disimpan, tapi fail gagal: ' + u.message, true);
+    }
+  }
   $('#saveBtn').disabled = false;
   if (!d.ok) { $('#saveBtn').textContent = editing ? 'Kemas kini' : 'Simpan item'; return toast(d.message, true); }
-  toast(d.message); resetForm(); reload();
+  toast(newRbxm ? d.message + ' Fail dimuat naik.' : d.message); resetForm(); reload();
 };
 
 function edit(id) {
   const i = ITEMS.find(x => x.id === id); if (!i) return;
-  editing = i; newImage = undefined;
+  editing = i; newImage = undefined; newRbxm = null; removeRbxm = false; showRbxm();
   $('#name').value = i.name; $('#price').value = i.price; $('#desc').value = i.desc || '';
   $('#active').checked = i.active !== false;
+  $('#announce').checked = false; // edit: tak umum semula kecuali ditanda
   fillCats(i.cat, i.sub, i.sub2);
   showImage(i.hasImage ? `/api/image?id=${encodeURIComponent(i.id)}&v=${i.imgVer}` : '');
   $('#formTitle').textContent = 'Edit item';
@@ -313,7 +358,7 @@ function renderList() {
   $('#items').innerHTML = list.map((i, n) => `
     <div class="it${i.active === false ? ' off' : ''}" style="animation-delay:${n * 30}ms">
       <div class="th">${i.hasImage ? `<img src="/api/image?id=${encodeURIComponent(i.id)}&v=${i.imgVer}" alt="" loading="lazy">` : esc(i.name[0] || '?')}</div>
-      <div><h3>${esc(i.name)}</h3><div class="meta mono">${esc(crumb(i))}${i.active === false ? ' · Tersembunyi' : ''}</div><div class="pr">RM${Number(i.price).toFixed(2)}</div></div>
+      <div><h3>${esc(i.name)}</h3><div class="meta mono">${esc(crumb(i))}${i.fileName ? ' · 📦 ' + esc(i.fileName) : (i.cat !== 'robux' ? ' · ⚠️ tiada fail' : '')}${i.active === false ? ' · Tersembunyi' : ''}</div><div class="pr">RM${Number(i.price).toFixed(2)}</div></div>
       <div class="btns"><button class="btn btn-line btn-sm" data-edit="${esc(i.id)}">Edit</button><button class="btn btn-line btn-sm del" data-del="${esc(i.id)}">Padam</button></div>
     </div>`).join('');
   $('#items').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => edit(b.dataset.edit));
