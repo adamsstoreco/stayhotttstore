@@ -506,7 +506,7 @@ footer .container{display:flex;justify-content:space-between;gap:16px;flex-wrap:
 
       <div class="qr"><img id="coQr" src="/tng-qr.png" alt="QR Touch 'n Go"><p id="coQrTxt"></p></div>
 
-      <label class="fld"><span data-i18n="fTx">Transaction ID (TNG)</span>
+      <label class="fld" style="display:none"><span data-i18n="fTx">Transaction ID (TNG)</span>
         <input type="text" id="coTx" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="48" data-i18n-ph="fTxPh" placeholder="Salin dari resit TNG">
       </label>
 
@@ -622,7 +622,7 @@ function countUp(el, to) {
 /* ---------- Language (BM / EN) ---------- */
 const DICT = {
   ms: {
-    navShop:'Kedai', navHow:'Cara beli', status:'Online · Penghantaran automatik', h1a:'Upgrade game\u00a0kau', h1b:'dengan',
+    navShop:'Kedai', navHow:'Cara beli', status:'Online · Penghantaran automatik', h1a:'Upgrade game\u00a0anda', h1b:'dengan',
     lead:'Roblox assets, Robux & Discord boost. Pantas, selamat dan dihantar terus ke DM Discord anda.', seeShop:'Lihat kedai',
     stItems:'Item dalam kedai', stCats:'Kategori', stDeliv:'Penghantaran', stAuto:'Sistem auto',
     shopSub:"Pilih item, buat pembayaran melalui Touch 'n Go dan terima terus di DM Discord anda.", ph:'Cari motor, kereta, robux…',
@@ -888,7 +888,6 @@ $('#coSend').onclick = async () => {
   const fail = k => { $('#coErr').textContent = T(k); };
   if (!robux && !v.discord) return fail('eDc');
   if (robux && !v.roblox) return fail('eRb');
-  if (!v.txn) return fail('eTx');
   if (!coImg) return fail('eRc');
   if (robux && !v.agree) return fail('eAg');
   $('#coErr').textContent = ''; coBusy = true; $('#coSend').disabled = true; $('#coSendTxt').textContent = T('coSending');
