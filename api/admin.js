@@ -4,6 +4,7 @@ import { listItems, getItem, saveItem, deleteItem } from '../lib/items.js';
 import { redis } from '../lib/redis.js';
 import { listMessages } from '../lib/discord.js';
 import { saveOrder } from '../lib/orders.js';
+import { announceRelease } from '../lib/announce.js';
 
 const mk = (s) => { s = String(s || '').replace(/^@/, ''); return !s ? 'Pembeli' : s.length <= 3 ? `${s[0]}**` : s.length <= 5 ? `${s[0]}***${s.slice(-1)}` : `${s.slice(0, 2)}***${s.slice(-2)}`; };
 
@@ -115,6 +116,7 @@ export async function POST(request) {
 
       const existing = d.id ? await getItem(String(d.id)) : null;
       const item = {
+        ...(existing || {}), // kekalkan medan lain (contoh fail .rbxm: file, fileName, fileSize)
         id: existing ? existing.id : slug(name),
         name, price, desc, cat, sub, sub2,
         active: d.active !== false,
@@ -123,6 +125,15 @@ export async function POST(request) {
         createdAt: existing?.createdAt || Date.now(),
         updatedAt: Date.now(),
       };
+
+      // Buang fail .rbxm kalau diminta dari admin
+      if (d.removeFile && existing?.file) {
+        try {
+          const { del } = await import('@vercel/blob');
+          await del(existing.file);
+        } catch (e) { console.error('Padam fail blob gagal:', e.message); }
+        for (const k of Object.keys(item)) if (/^file/i.test(k)) delete item[k];
+      }
 
       if (d.image === null) {
         await redis('DEL', `itemimg:${item.id}`);
@@ -137,7 +148,20 @@ export async function POST(request) {
       }
 
       await saveItem(item);
-      return reply(200, { ok: true, message: existing ? 'Item dikemas kini.' : 'Item ditambah.', item });
+
+      // Umum di #new-release (hanya kalau diminta dan item dipaparkan). Gagal umum tidak membatalkan simpan.
+      // Hanya gambar pratonton dihantar, fail item tidak pernah dilampirkan.
+      let note = '';
+      if (body.announce === true && item.active) {
+        try {
+          await announceRelease(item, new URL(request.url).origin);
+          note = ' Diumumkan di #new-release.';
+        } catch (e) {
+          console.error('Umum release gagal:', e.message);
+          note = ' Tapi pengumuman gagal dihantar: ' + e.message.slice(0, 100);
+        }
+      }
+      return reply(200, { ok: true, message: (existing ? 'Item dikemas kini.' : 'Item ditambah.') + note, item });
     }
 
     return reply(400, { ok: false, message: 'Arahan tak dikenali.' });
