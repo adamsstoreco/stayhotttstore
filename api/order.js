@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { CATEGORIES, SHOP } from '../lib/catalog.js';
 import { ocrConfigured, readReceipt, checkReceipt } from '../lib/receipt.js';
+import { CODE, discountFor } from '../lib/discount.js';
 import { getItem } from '../lib/items.js';
 import { get as getBlob } from '@vercel/blob';
 import { redis } from '../lib/redis.js';
@@ -75,7 +76,11 @@ async function handleOrder(request, ctx) {
     if (!it || it.active === false) return reply(400, 'Salah satu item tidak wujud atau tidak lagi dijual. Sila muat semula halaman.');
     items.push(it);
   }
-  const total = items.reduce((t, i) => t + Math.round(Number(i.price) * 100), 0) / 100;
+  const subtotal = items.reduce((t, i) => t + Math.round(Number(i.price) * 100), 0) / 100;
+  const code = String(body.code || '').trim().toUpperCase();
+  if (code && code !== CODE) return reply(400, 'Kod diskaun tidak sah.');
+  const discount = discountFor(subtotal, code);
+  const total = Math.round((subtotal - discount) * 100) / 100; // jumlah yang perlu dibayar
   const anyRobux = items.some((i) => i.cat === 'robux');
   const allRobux = items.every((i) => i.cat === 'robux');
   const multi = items.length > 1;
@@ -224,6 +229,7 @@ async function handleOrder(request, ctx) {
   const fields = [
     { name: multi ? `Item (${items.length})` : 'Item', value: clip(items.map((i) => `• ${i.name} (RM${Number(i.price).toFixed(2)})`).join('\n')) },
     { name: multi ? 'Jumlah' : 'Harga', value: `RM${total.toFixed(2)}`, inline: true },
+    ...(discount ? [{ name: 'Diskaun', value: `${CODE}: -RM${discount.toFixed(2)} (asal RM${subtotal.toFixed(2)})`, inline: true }] : []),
     { name: 'Kategori', value: clip(paths.join('\n')) || '-', inline: true },
     {
       name: 'Pembeli Discord',
